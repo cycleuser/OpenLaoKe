@@ -1,4 +1,4 @@
 """OpenLaoKe - Open-source terminal AI coding assistant."""
 
-__version__ = "0.1.46"
-__build_time__ = "2026-06-17T10:00:00Z"
+__version__ = "0.1.47"
+__build_time__ = "2026-12-08T01:30:00Z"

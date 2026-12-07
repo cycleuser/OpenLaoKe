@@ -6,6 +6,67 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.47] - 2026-12-08
+
+### Added
+- **`/models` is its own command, and it is a number** (`commands/base.py`):
+  `/models` lists every reachable provider/model as one numbered list, with the
+  active pair starred and display labels shown, and asks for a number in a
+  terminal; `/models 3` switches without the prompt, `/models work` narrows the
+  list to one provider. `/model <provider>/<model>` still works for scripts.
+  `/models` used to be only an alias of `/model`, which meant the everyday move
+  ("just pick a model") needed a model id with a slash in it.
+- **The model is named in the prompt** (`core/system_prompt.py`): the
+  environment block now carries `Model: <id>`, so the agent can answer "which
+  model are you" instead of hedging.
+- **README documents `/models`** (`README.md`, `README_CN.md`): the numbered
+  picker comes first, `/model` stays as the precise form.
+
+### Fixed
+- **A quoted pipe is an argument, not a pipe** (`utils/permissions/command_risk.py`):
+  the classifier split on `|`, `;`, `&&` and newlines without looking at
+  quoting, so `jq '.providers | keys'` became two commands, the second one
+  called `keys`, and the whole call was refused as "unrecognised command". The
+  split (and redirect scanning) now runs over a copy with quoted spans masked;
+  command substitution is still detected inside double quotes but no longer
+  inside single quotes, where it is literal text.
+- **Inline code says why it needs a justification**
+  (`utils/permissions/command_risk.py`): `python3 -c '…'` and `node -e '…'`
+  report "runs inline code" instead of "unrecognised command", which is what a
+  model needs to re-issue the call with a justification. Read-only commands
+  `printenv`, `id`, `df`, `file`, `diff`, `cmp`, `xxd`, `base64`, `column`,
+  `od`, `strings`, `shasum`, `nl`, `cut`, `tr`, `seq`, `realpath` and friends
+  join the safe list.
+- **`~` means home in every tool path** (`utils/path_safety.py`):
+  `~/.openlaoke/config.json` was joined onto the working directory and looked
+  for in `<cwd>/~/.openlaoke/`, so Grep said "Directory not found" at a path
+  nobody asked for.
+- **Credential stores are refused to read tools** (`utils/path_safety.py`):
+  `~/.ssh`, `~/.aws`, `~/.gnupg`, `~/.netrc`, `~/.kube` and the gcloud/gh
+  config directories are declined with a reason. A directory listing was
+  harmless, their contents are not.
+- **A saved default model the endpoint no longer serves is repaired**
+  (`utils/config.py`): `default_model: halogen` next to
+  `models: [halogen-flash-v2]` kept sending a retired id every turn. When the
+  saved model list does not contain the saved default, the first listed model
+  wins and the change is logged.
+- **The test suite no longer writes the developer's real config**
+  (`tests/conftest.py`): a wizard/bot test that called `save_config` without
+  redirecting the path rewrote `~/.openlaoke/config.json` with its fixture
+  providers, leaving `active_provider: main` on a machine that has no such
+  provider. An autouse fixture now points `CONFIG_DIR`/`CONFIG_PATH` at
+  `tmp_path`.
+- **`/search` searched the user's real sessions when pointed elsewhere**
+  (`core/session_index.py`): `sessions_dir` was bound at import, so a caller
+  (and the test) that redirected the search still read `~/.openlaoke/sessions`.
+- **CycleUser presets match today's endpoints**
+  (`core/provider_presets.py`): `cycleuser-llm` is `halogen-flash-v2`,
+  `cycleuser-ai` is `qwen4-35b-a3b-abliterated-iq4-xs`, `cycleuser-work` is
+  `qwen4-35b-a3b-strata`, and `cycleuser-work-gemma` covers
+  `gemma-4-26b-a4b-ud-q3_k_m`, which has its own key and so needs its own
+  entry. The retired `cycleuser-try` preset is gone, and a stale wizard key no
+  longer raises on startup.
+
 ### Changed
 - **The journal records the session it actually belongs to** (`core/state.py`):
   the header is written on the first append from the id captured when the
