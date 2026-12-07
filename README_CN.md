@@ -53,6 +53,27 @@ pi 的内置命令一一对应地实现了：
 - `/model <provider>/<model>` —— 直接指定模型
 - `/model list <provider>` —— 从 provider 重新拉取一次列表
 
+### 设备信息（Pysinfo / ModelSensor）
+
+模型不需要靠 `uname`、`sysctl`、`df` 去猜自己跑在什么机器上。每个会话开始时采样一次，把一小段事实放进运行时上下文：
+
+```
+Machine: macOS 27.0.1 (arm64, MacBook), Apple M4, 10 cores
+Hardware: RAM 16.00 GB (80% used), disk 228.27 GB (55% used), GPU Apple M4, up 8d 10h
+Tooling: Python 3.14.10 (CPython), shell /bin/zsh
+Local time: 2026-12-08 07:43 CST (Tuesday; UTC+08:00)
+Runtime: conda, 3.2 GB RAM free, CPU 22%
+```
+
+两个可选库负责供数，都是 EasyCam 家的项目：[Pysinfo](https://github.com/EasyCam/Pysinfo) 提供系统／CPU／GPU／内存／磁盘，[ModelSensor](https://github.com/EasyCam/ModelSensor) 提供本地时间、时区与运行环境。
+
+```bash
+pip install "openlaoke[world]"     # 两个数据源
+pip install pysinfo                # 只要硬件那一半
+```
+
+两者都不是硬依赖：一个都没装时，传感器仍会给出系统、Python 版本，装了 `psutil` 还会给出内存和核数。采样在启动时丢进后台线程，GPU 探测慢也不会卡住提问。`/world` 看模型到底拿到了什么，`/world refresh` 重新采样，`~/.openlaoke/config.json` 里设 `"world_info": false` 可关闭。ModelSensor 会把整个环境变量表交出来，这里只取稳定字段，任何环境变量都不会进提示词。
+
 默认列表会隐藏没有 API key 的云端 provider；本地服务始终显示。用 `/model add`
 （预置选择器）或 `/model add <name> <base-url> [api-key] [model]` 添加，
 `/model rm <name>` 删除。预置项只从环境变量读取 key，代码里不存密钥。

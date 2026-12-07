@@ -59,6 +59,38 @@ always shown. Add a provider with `/model add` (preset picker) or
 `/model add <name> <base-url> [api-key] [model]`; remove it with `/model rm <name>`.
 Presets read their key from an environment variable, so no secret is stored in code.
 
+### World information (Pysinfo / ModelSensor)
+
+The agent does not have to run `uname`, `sysctl` and `df` to learn its own
+machine. Once per session it samples the machine and puts a short block into
+the runtime context:
+
+```
+Machine: macOS 27.0.1 (arm64, MacBook), Apple M4, 10 cores
+Hardware: RAM 16.00 GB (80% used), disk 228.27 GB (55% used), GPU Apple M4, up 8d 10h
+Tooling: Python 3.14.10 (CPython), shell /bin/zsh
+Local time: 2026-12-08 07:43 CST (Tuesday; UTC+08:00)
+Runtime: conda, 3.2 GB RAM free, CPU 22%
+```
+
+Two optional libraries supply it, both from the EasyCam family:
+[Pysinfo](https://github.com/EasyCam/Pysinfo) for OS/CPU/GPU/RAM/disk and
+[ModelSensor](https://github.com/EasyCam/ModelSensor) for local time, timezone
+and runtime context.
+
+```bash
+pip install "openlaoke[world]"     # both sources
+pip install pysinfo                # or just the hardware half
+```
+
+Neither is required: with no optional library the sensor still reports OS,
+Python and, if `psutil` is installed, RAM and cores. The sample runs in a
+background thread at startup, so a slow GPU probe never delays the prompt.
+`/world` shows exactly what the model was given, `/world refresh` samples
+again, and `"world_info": false` in `~/.openlaoke/config.json` turns it off.
+ModelSensor returns the whole environment; only stable facts are used, so no
+environment variable can leak into a prompt.
+
 ### Harness modes
 
 The same engine can behave like the three reference agents, because their real

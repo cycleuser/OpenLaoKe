@@ -590,6 +590,34 @@ class ModelsCommand(SlashCommand):
         return await self._switch(ctx, config, provider_name, model_name)
 
 
+class WorldCommand(SlashCommand):
+    name = "world"
+    description = "Show the machine facts given to the model"
+    aliases = ["env-info"]
+
+    async def execute(self, ctx: CommandContext) -> CommandResult:
+        sensor = getattr(ctx.app_state, "_world_sensor", None)
+        if sensor is None:
+            return CommandResult(
+                message=(
+                    "World information is off. Set `world_info` to true in "
+                    "~/.openlaoke/config.json to sample the machine."
+                )
+            )
+        args = ctx.args.strip().lower()
+        if args in ("refresh", "reload", "update"):
+            block = sensor.refresh()
+            header = "Re-sampled:"
+        else:
+            block = sensor.to_context_block()
+            header = "Given to the model:"
+        if not block:
+            reason = sensor.last_error or "no source answered yet"
+            return CommandResult(message=f"No world information ({reason}). Try /world refresh.")
+        lines = [header, "", block, "", "Refresh: /world refresh"]
+        return CommandResult(message="\n".join(lines))
+
+
 class ModeCommand(SlashCommand):
     name = "mode"
     description = "Switch harness mode (balanced, pi, jcode, opencode)"

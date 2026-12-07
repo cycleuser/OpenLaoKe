@@ -75,6 +75,9 @@ class AppState:
     local_mode: bool = False
     multi_provider_config: MultiProviderConfig | None = None
     app_config: Any = None
+    # Collect machine facts (OS, CPU, GPU, time) once per session and give them
+    # to the model, so it stops running uname/sysctl to learn its own machine.
+    world_info: bool = True
     active_skills: list[str] = field(default_factory=list)
     insomnia_mode: bool = False
     insomnia_task_queue: list[dict[str, Any]] = field(default_factory=list)

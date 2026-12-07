@@ -442,6 +442,7 @@ def main() -> None:
 
     app_state.multi_provider_config = config.providers
     app_state.app_config = config
+    app_state.world_info = bool(getattr(config, "world_info", True))
 
     if args.bot or args.room:
         if not args.prompt:

@@ -93,6 +93,8 @@ class AppConfig:
     proxy_url: str = ""
     first_run: bool = True
     language: str = "en"
+    # Machine facts for the prompt. See core/world_sensor.py.
+    world_info: bool = True
 
     def is_configured(self) -> bool:
         return self.providers.is_configured()
@@ -219,6 +221,7 @@ def load_config() -> AppConfig:
                 proxy_url=data.get("proxy_url", ""),
                 first_run=data.get("first_run", True),
                 language=data.get("language", "en"),
+                world_info=bool(data.get("world_info", True)),
             )
             return config
         except Exception:
@@ -290,6 +293,7 @@ def save_config(config: AppConfig) -> None:
         "proxy_url": config.proxy_url,
         "first_run": config.first_run,
         "language": config.language,
+        "world_info": config.world_info,
     }
 
     with tempfile.NamedTemporaryFile(

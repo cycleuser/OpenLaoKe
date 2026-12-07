@@ -139,7 +139,17 @@ class REPL:
         self._output_compressor = TerminalOutputCompressor()
         self._tool_validator = ToolCallValidator()
         self._hook_system = HookRegistry.get()
+        # Machine facts are sampled once per session in the background; the
+        # block is injected with the runtime context. Optional libraries
+        # (pysinfo, modelsensor) are used when present, never required.
         self._world_sensor: Any = None
+        self._world_injected = False
+        if getattr(app_state, "world_info", True):
+            from openlaoke.core.world_sensor import WorldSensor
+
+            self._world_sensor = WorldSensor()
+            # /world reads the same instance through the command context.
+            app_state._world_sensor = self._world_sensor
         self._cache_guard = CacheGuard(app_state)
         app_state._cache_guard = self._cache_guard
         self._cache_monitor = CacheMonitor()
@@ -1491,11 +1501,7 @@ class REPL:
                 and msg.tool_use_id
             ):
                 messages.append(tool_result_message(msg.tool_use_id, msg.content))
-            elif (
-                msg.role == MessageRole.SYSTEM
-                and isinstance(msg, SystemMessage)
-                and msg.content
-            ):
+            elif msg.role == MessageRole.SYSTEM and isinstance(msg, SystemMessage) and msg.content:
                 # Harness notes that are not tool output: the elision digest a
                 # trim leaves behind, and the summary /compact writes. They were
                 # built for the model and then dropped here, so it was never told
@@ -1519,10 +1525,14 @@ class REPL:
         )
         if session_ctx:
             runtime_blocks.append(session_ctx)
-        if self._world_sensor:
+        # Machine facts are stable, so they travel once per session, not once
+        # per turn. If the background sample was not ready on the first turn,
+        # the next turn retries instead of losing them for the session.
+        if self._world_sensor and not self._world_injected:
             world_ctx = self._world_sensor.to_context_block()
             if world_ctx:
                 runtime_blocks.append(f"<sc:context>{world_ctx}</sc:context>")
+                self._world_injected = True
         memory_block = self._memory_digest()
         if memory_block:
             runtime_blocks.append(memory_block)

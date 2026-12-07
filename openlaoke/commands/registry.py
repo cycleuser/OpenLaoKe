@@ -34,6 +34,7 @@ from openlaoke.commands.base import (
     ThinkingCommand,
     TodosCommand,
     TranscriptCommand,
+    WorldCommand,
 )
 from openlaoke.commands.bot_commands import BotCommand
 from openlaoke.commands.pi_commands import (
@@ -92,6 +93,7 @@ def register_all() -> None:
         ThemeCommand(),
         ThinkingCommand(),
         TranscriptCommand(),
+        WorldCommand(),
         TodosCommand(),
         ChangelogCommand(),
         CloneCommand(),

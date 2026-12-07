@@ -27,6 +27,9 @@ def _isolated_side_effect_dirs(tmp_path, monkeypatch):
     """
     monkeypatch.setenv("OPENLAOKE_AUDIT_DIR", str(tmp_path / "audit"))
     monkeypatch.setenv("OPENLAOKE_ARTIFACT_DIR", str(tmp_path / "artifacts"))
+    # A REPL built by a test should not spend two seconds sampling the machine
+    # in a background thread. The world sensor has its own tests.
+    monkeypatch.setenv("OPENLAOKE_WORLD", "0")
 
 
 @pytest.fixture(autouse=True)

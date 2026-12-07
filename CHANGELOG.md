@@ -6,6 +6,27 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.49] - 2026-12-08
+
+### Added
+- **World information from Pysinfo and ModelSensor** (`core/world_sensor.py`,
+  `core/repl.py`): once per session the agent is given a short block describing
+  its machine — OS, CPU, cores, RAM, disk, GPUs, uptime, Python, shell, local
+  time with timezone, and whether it runs under conda or docker. Before this it
+  learned the same facts by running `uname`/`sysctl`/`df` on the first turn of
+  every session, if at all. Both `pysinfo` (EasyCam/Pysinfo) and `modelsensor`
+  (EasyCam/ModelSensor) are used when installed and are declared as the
+  optional extra `openlaoke[world]`; with neither installed the sensor falls
+  back to `platform` plus `psutil`. The sample runs in a background thread, so
+  a slow GPU probe never delays the prompt; it is cached and refreshed on a TTL.
+  ModelSensor returns `os.environ` in its payload — only stable fields are
+  copied, so no secret can reach a prompt.
+- **`/world`** (`commands/base.py`): shows exactly the block the model was
+  given, `/world refresh` samples again, and a missing sensor explains the
+  `world_info` switch.
+- **`world_info` config flag** (`utils/config.py`, `core/state.py`): default on,
+  persisted, and wired from the CLI into the session.
+
 ## [0.1.48] - 2026-12-08
 
 ### Fixed

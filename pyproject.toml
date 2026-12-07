@@ -45,6 +45,12 @@ dev = [
     "build>=1.2",
     "twine>=6.0",
 ]
+# Machine facts for the prompt (see core/world_sensor.py). Optional: without
+# them the sensor still reports OS, Python and, with psutil, RAM and cores.
+world = [
+    "pysinfo>=1.3.4",
+    "modelsensor>=1.1.1",
+]
 [project.scripts]
 openlaoke = "openlaoke.entrypoints.cli:main"
 
