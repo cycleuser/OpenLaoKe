@@ -39,7 +39,13 @@ pi 的内置命令一一对应地实现了：
 
 另有几个符合同样哲学的新增命令：`/prompt`（展开 prompt 模板）、`/skill`（列出或激活技能）、`/mode`（切换协作风格）、`/theme`、`/help`。
 
-`/model` 用来切换 provider 或模型，支持实时拉取模型列表：
+平时换模型用 `/models`：把所有能用的 provider/模型排成一条带编号的列表，当前那对打星，选一个数字就行。
+
+- `/models` —— 列出编号；在终端里直接问你要第几个
+- `/models 3` —— 直接切到第 3 个，不再问
+- `/models <provider>` —— 只看某个 provider 的模型
+
+`/model` 是精确写法，支持实时拉取模型列表：
 
 - `/model` —— 列出所有 provider，并标出当前那个
 - `/model <provider>` —— 切换 provider，并显示它的实时模型列表

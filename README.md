@@ -39,7 +39,14 @@ pi's built-in command set is implemented one-to-one:
 
 Plus OpenLaoKe additions that fit the same philosophy: `/prompt` (expand a prompt template), `/skill` (list, install or activate a skill), `/mode` (switch harness temperament), `/theme`, `/help`.
 
-`/model` switches provider or model, with live model discovery:
+`/models` is the everyday way to switch: one numbered list of every reachable
+provider/model, active pair starred, pick a number.
+
+- `/models` — numbered list; asks for the number in a terminal
+- `/models 3` — switch to entry 3 without the prompt
+- `/models <provider>` — show only that provider's models
+
+`/model` is the precise form, with live model discovery:
 
 - `/model` — list providers and mark the active one
 - `/model <provider>` — switch provider and show its live model list

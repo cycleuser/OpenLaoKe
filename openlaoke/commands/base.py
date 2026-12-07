@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import json
 import os
+import sys
 import time
 from abc import ABC, abstractmethod
 from collections.abc import Callable
@@ -88,7 +89,7 @@ class ClearCommand(SlashCommand):
 class ModelCommand(SlashCommand):
     name = "model"
     description = "Show, switch, add, remove, or prune provider/model"
-    aliases = ["m", "models"]
+    aliases = ["m"]
 
     async def _refresh(self, config, provider_name: str) -> list[str]:
         from openlaoke.core.model_discovery import discover_model_details
@@ -189,6 +190,7 @@ class ModelCommand(SlashCommand):
             )
         lines += [
             "",
+            "Pick:     /models            (numbered list, choose by number)",
             "Switch:   /model <provider>/<model>",
             "Add:      /model add",
             "Discover: /model list <provider>",
@@ -462,6 +464,130 @@ class ModelCommand(SlashCommand):
                 getattr(providers[provider_name], "model_labels", {}),
             )
         return CommandResult(message=result)
+
+
+class ModelsCommand(SlashCommand):
+    """Pick a model from one numbered list.
+
+    ``/model <provider>/<model>`` is precise but nobody remembers a model id
+    with a slash in it. This command shows every model that is actually
+    reachable as a numbered list and switches on the number: ``/models`` with
+    no argument asks for the number in a terminal, ``/models 3`` does the same
+    thing without the prompt.
+    """
+
+    name = "models"
+    description = "Pick a model from a numbered list"
+    aliases = ["pick"]
+
+    @staticmethod
+    def _entries(
+        providers, only: str = "", offline: set[str] | None = None
+    ) -> list[tuple[str, str]]:
+        """(provider, model) pairs that can be switched to right now."""
+        skip = offline or set()
+        entries: list[tuple[str, str]] = []
+        for name, provider in providers.items():
+            if only and name != only:
+                continue
+            if name in skip or not ModelCommand._provider_ready(provider):
+                continue
+            models = list(provider.models) or [provider.get_default_model()]
+            for model in models:
+                if model:
+                    entries.append((name, model))
+        return entries
+
+    @staticmethod
+    def _render(
+        entries: list[tuple[str, str]], current: tuple[str, str], labels: dict[str, str]
+    ) -> str:
+        width = max((len(name) for name, _ in entries), default=0)
+        lines = ["Pick a model with /models <number>:"]
+        for index, (provider, model) in enumerate(entries, 1):
+            star = "*" if (provider, model) == current else " "
+            label = labels.get(f"{provider}/{model}") or labels.get(model) or ""
+            suffix = f"  ·  {label}" if label else ""
+            lines.append(f" {star} {index:>2}. {provider:<{width}}  {model}{suffix}")
+        return "\n".join(lines)
+
+    async def _switch(self, ctx, config, provider_name: str, model_name: str) -> CommandResult:
+        from openlaoke.utils.config import save_config
+
+        state = ctx.app_state.multi_provider_config or config.providers
+        state.active_provider = provider_name
+        config.providers.active_provider = provider_name
+        state.active_model = model_name
+        config.providers.active_model = model_name
+        ctx.app_state.session_config.model = model_name
+        save_config(config)
+        return CommandResult(message=f"Switched to {provider_name} / {model_name}")
+
+    async def execute(self, ctx: CommandContext) -> CommandResult:
+        from openlaoke.types.providers import probe_local_providers
+        from openlaoke.utils.config import load_config
+
+        config = load_config()
+        providers = config.providers.providers
+        state = ctx.app_state.multi_provider_config or config.providers
+        cur_provider = getattr(state, "active_provider", "") or ""
+        cur_model = getattr(state, "active_model", "") or ctx.app_state.session_config.model
+        args = ctx.args.strip()
+
+        if not providers:
+            return CommandResult(success=False, message="No providers configured. Use /model add.")
+
+        # A local server that is not running cannot serve its model, so the
+        # list is built after probing: four dead llama.cpp entries on every
+        # machine that has not started them today help nobody.
+        reachable = await probe_local_providers(providers)
+        offline = {name for name, ok in reachable.items() if not ok}
+
+        only = args if args in providers else ""
+        entries = self._entries(providers, only, offline)
+        if not entries:
+            missing = (
+                f"{only} has no key or is unreachable."
+                if only
+                else "No provider is ready; add a key with /model add."
+            )
+            return CommandResult(success=False, message=missing)
+
+        current = (cur_provider, cur_model)
+        labels: dict[str, str] = {}
+        for name, provider in providers.items():
+            for model, label in (provider.model_labels or {}).items():
+                labels.setdefault(f"{name}/{model}", label)
+
+        if args and args not in providers:
+            if not args.isdigit():
+                return CommandResult(
+                    success=False,
+                    message=f"Expected a number from 1 to {len(entries)}, or a provider name.\n"
+                    + self._render(entries, current, labels),
+                )
+            index = int(args)
+            if not 1 <= index <= len(entries):
+                return CommandResult(
+                    success=False, message=f"Index {index} out of range (1-{len(entries)})."
+                )
+            provider_name, model_name = entries[index - 1]
+            return await self._switch(ctx, config, provider_name, model_name)
+
+        listing = self._render(entries, current, labels)
+        if args or not sys.stdin.isatty():
+            return CommandResult(message=listing)
+
+        from rich.prompt import Prompt
+
+        default_index = entries.index(current) + 1 if current in entries else 1
+        picked = Prompt.ask(
+            "Select model",
+            choices=[str(i) for i in range(1, len(entries) + 1)],
+            default=str(default_index),
+        )
+        provider_name, model_name = entries[int(picked) - 1]
+        return await self._switch(ctx, config, provider_name, model_name)
 
 
 class ModeCommand(SlashCommand):
