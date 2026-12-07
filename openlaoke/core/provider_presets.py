@@ -123,40 +123,44 @@ PRESETS: tuple[ProviderPreset, ...] = (
     # jcode and the OpenLaoKe benchmark use.
     ProviderPreset(
         key="cycleuser-llm",
-        label="CycleUser LLM (halogen)",
+        label="CycleUser LLM (halogen-flash-v2)",
         provider_type=ProviderType.OPENAI_COMPATIBLE,
         base_url="https://llm.cycleuser.com/v1",
-        models=("halogen", "halogen-master"),
-        default_model="halogen",
+        models=("halogen-flash-v2",),
+        default_model="halogen-flash-v2",
         env_var="CYCLEUSER_LLM_API_KEY",
-        hint="262k-context reasoning model used by jcode.",
+        hint="262k-context flash model on llm.cycleuser.com.",
     ),
     ProviderPreset(
         key="cycleuser-ai",
-        label="CycleUser AI (strata)",
+        label="CycleUser AI (qwen4 abliterated)",
         provider_type=ProviderType.OPENAI_COMPATIBLE,
         base_url="https://ai.cycleuser.com/v1",
-        models=("strata-iq2-xs", "ornith-1.5-35b-a3b-apex-i-compact"),
-        default_model="strata-iq2-xs",
+        models=("qwen4-35b-a3b-abliterated-iq4-xs",),
+        default_model="qwen4-35b-a3b-abliterated-iq4-xs",
         env_var="CYCLEUSER_AI_API_KEY",
+        hint="35B-A3B MoE, 1M context, on ai.cycleuser.com.",
     ),
     ProviderPreset(
         key="cycleuser-work",
-        label="CycleUser Work",
+        label="CycleUser Work (qwen4 strata)",
         provider_type=ProviderType.OPENAI_COMPATIBLE,
         base_url="https://work.cycleuser.com/v1",
-        models=("strata-qwen3.8-V100",),
-        default_model="strata-qwen3.8-V100",
+        models=("qwen4-35b-a3b-strata",),
+        default_model="qwen4-35b-a3b-strata",
         env_var="CYCLEUSER_WORK_API_KEY",
+        hint="35B-A3B MoE, 1M context, on work.cycleuser.com.",
     ),
+    # Same host, different model and different key: OpenLaoKe keeps one key per
+    # provider entry, so the two work.cycleuser.com models are two entries.
     ProviderPreset(
-        key="cycleuser-try",
-        label="CycleUser Try",
+        key="cycleuser-work-gemma",
+        label="CycleUser Work (gemma4)",
         provider_type=ProviderType.OPENAI_COMPATIBLE,
-        base_url="https://try.cycleuser.com/v1",
-        models=("polystrata-gemma4-P100",),
-        default_model="polystrata-gemma4-P100",
-        env_var="CYCLEUSER_TRY_API_KEY",
+        base_url="https://work.cycleuser.com/v1",
+        models=("gemma-4-26b-a4b-ud-q3_k_m",),
+        default_model="gemma-4-26b-a4b-ud-q3_k_m",
+        env_var="CYCLEUSER_WORK_GEMMA_API_KEY",
     ),
 )
 
@@ -175,7 +179,7 @@ WIZARD_ORDER: tuple[str, ...] = (
     "cycleuser-llm",
     "cycleuser-ai",
     "cycleuser-work",
-    "cycleuser-try",
+    "cycleuser-work-gemma",
 )
 
 
@@ -184,7 +188,7 @@ def get_preset(key: str) -> ProviderPreset | None:
 
 
 def wizard_presets() -> list[ProviderPreset]:
-    return [PRESETS_BY_KEY[k] for k in WIZARD_ORDER]
+    return [PRESETS_BY_KEY[k] for k in WIZARD_ORDER if k in PRESETS_BY_KEY]
 
 
 def custom_preset(key: str, base_url: str, model: str = "") -> ProviderPreset:

@@ -144,6 +144,19 @@ def load_config() -> AppConfig:
                         p.enabled = pdata.get("enabled", True)
                         if "models" in pdata and not is_builtin:
                             p.models = list(pdata.get("models") or [])
+                        # A saved default that the model list does not contain is
+                        # a dead model id: the endpoint retired it, or models were
+                        # added without touching the default. Every turn then goes
+                        # to a name the server does not serve, so the first listed
+                        # model wins instead.
+                        if not is_builtin and p.models and p.default_model not in p.models:
+                            logger.info(
+                                "Provider %s: default model %r is not in its model list; using %r",
+                                name,
+                                p.default_model,
+                                p.models[0],
+                            )
+                            p.default_model = p.models[0]
                         if "model_labels" in pdata:
                             p.model_labels = dict(pdata.get("model_labels") or {})
                         if "provider_type" in pdata:

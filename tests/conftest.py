@@ -29,6 +29,22 @@ def _isolated_side_effect_dirs(tmp_path, monkeypatch):
     monkeypatch.setenv("OPENLAOKE_ARTIFACT_DIR", str(tmp_path / "artifacts"))
 
 
+@pytest.fixture(autouse=True)
+def _isolated_user_config(tmp_path, monkeypatch):
+    """Never let a test write the developer's real ``~/.openlaoke/config.json``.
+
+    A wizard or bot-mode test that calls ``save_config`` without redirecting the
+    path used to rewrite the live config with its fixture providers — the run
+    ended with ``active_provider: main`` on a machine that never had a provider
+    by that name. Tests that want a specific path still monkeypatch over this.
+    """
+    from openlaoke.utils import config as config_module
+
+    config_dir = tmp_path / "user-config"
+    monkeypatch.setattr(config_module, "CONFIG_DIR", config_dir)
+    monkeypatch.setattr(config_module, "CONFIG_PATH", config_dir / "config.json")
+
+
 @pytest.fixture
 def app_state():
     import openlaoke

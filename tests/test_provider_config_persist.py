@@ -43,8 +43,8 @@ def test_preset_provider_roundtrips(tmp_path, monkeypatch) -> None:
     reloaded = config_module.load_config()
     provider = reloaded.providers.providers["cycleuser-llm"]
     assert provider.base_url == "https://llm.cycleuser.com/v1"
-    assert provider.models == ["halogen", "halogen-master"]
-    assert provider.default_model == "halogen"
+    assert provider.models == ["halogen-flash-v2"]
+    assert provider.default_model == "halogen-flash-v2"
 
 
 def test_builtin_models_are_not_frozen_by_config(tmp_path, monkeypatch) -> None:
@@ -164,3 +164,32 @@ def test_marking_the_first_run_complete_persists(tmp_path, monkeypatch) -> None:
     config_module.mark_first_run_complete()
 
     assert config_module.load_config().first_run is False
+
+
+def test_a_saved_default_model_missing_from_the_list_is_repaired(tmp_path, monkeypatch) -> None:
+    """default "halogen" + models ["halogen-flash-v2"] used to keep sending halogen."""
+    monkeypatch.setattr(config_module, "CONFIG_DIR", tmp_path)
+    monkeypatch.setattr(config_module, "CONFIG_PATH", tmp_path / "config.json")
+
+    data = {
+        "providers": {
+            "active_provider": "cycleuser-llm",
+            "active_model": "",
+            "providers": {
+                "cycleuser-llm": {
+                    "provider_type": "openai_compatible",
+                    "api_key": "k",
+                    "base_url": "https://llm.cycleuser.com/v1",
+                    "default_model": "halogen",
+                    "models": ["halogen-flash-v2"],
+                }
+            },
+        }
+    }
+    (tmp_path / "config.json").write_text(__import__("json").dumps(data), encoding="utf-8")
+
+    loaded = config_module.load_config()
+    provider = loaded.providers.providers["cycleuser-llm"]
+
+    assert provider.default_model == "halogen-flash-v2"
+    assert loaded.providers.get_active_model() == "halogen-flash-v2"

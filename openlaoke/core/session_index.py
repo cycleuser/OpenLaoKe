@@ -170,13 +170,21 @@ def _journal_payload(sessions_dir: str, session_id: str) -> dict[str, Any] | Non
 
 def search_sessions(
     query: str,
-    sessions_dir: str = SESSIONS_DIR,
+    sessions_dir: str | None = None,
     limit: int = 10,
     days: float = 0.0,
     cwd: str = "",
     role: str = "",
 ) -> list[Hit]:
-    """Search every saved session for ``query``."""
+    """Search every saved session for ``query``.
+
+    ``sessions_dir`` defaults to the module-level :data:`SESSIONS_DIR` *at call
+    time*: binding it in the signature froze the value at import, so anything
+    that pointed the search at another directory still searched the user's real
+    sessions.
+    """
+    if sessions_dir is None:
+        sessions_dir = SESSIONS_DIR
     query_tokens = tokenize(query)
     if not query_tokens or not os.path.isdir(sessions_dir):
         return []
