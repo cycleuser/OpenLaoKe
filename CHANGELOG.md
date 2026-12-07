@@ -6,6 +6,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.48] - 2026-12-08
+
+### Fixed
+- **The model was never told which model it is** (`core/multi_provider_api.py`):
+  the runtime context block — date, current model, working directory, git
+  branch, memory digest, small-model guidance, background-task notices — was
+  assembled as a user turn marked `system_injected` and then dropped by both
+  message converters before the request went out. The comment said it
+  "travels separately", but nothing else carried it, so every OpenAI-compatible
+  and Anthropic session ran without it: asked "which model are you", a session
+  on `halogen-flash-v2` answered `claude-opus-4-8`, and another answered
+  `kapi-mate`, both invented. The block now stays in the conversation as a user
+  turn; `enforce_role_alternation` merges it into the neighbouring user message,
+  so the provider still sees legal alternation. Cache markers still skip it.
+
 ## [0.1.47] - 2026-12-08
 
 ### Added

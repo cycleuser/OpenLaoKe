@@ -383,15 +383,21 @@ def test_anthropic_stream_unknown_event_is_ignored(client: MultiProviderClient) 
 # --------------------------------------------------------------------------- #
 
 
-def test_convert_to_openai_skips_system_injected(client: MultiProviderClient) -> None:
+def test_convert_to_openai_keeps_system_injected_as_a_user_turn(
+    client: MultiProviderClient,
+) -> None:
+    """The runtime context is what tells the model the date and its own id.
+
+    It used to be dropped here, so a model asked "which model are you" had
+    nothing to read and invented an answer.
+    """
     messages = [
         {"role": "system", "content": "sys"},
         {"role": "user", "content": "hi", "system_injected": True},
         {"role": "user", "content": "real"},
     ]
     out = client._convert_to_openai_format(messages)
-    # system role is kept by the openai converter; system_injected is dropped.
-    assert [m["content"] for m in out] == ["sys", "real"]
+    assert [m["content"] for m in out] == ["sys", "hi", "real"]
 
 
 def test_convert_to_openai_maps_tool_result(client: MultiProviderClient) -> None:
@@ -420,7 +426,9 @@ def test_convert_to_openai_groups_legacy_tool_use_into_assistant(client: MultiPr
 # --------------------------------------------------------------------------- #
 
 
-def test_convert_to_anthropic_drops_system_roles(client: MultiProviderClient) -> None:
+def test_convert_to_anthropic_drops_system_roles_but_keeps_runtime_context(
+    client: MultiProviderClient,
+) -> None:
     out = client._convert_to_anthropic_format(
         [
             {"role": "system", "content": "sys"},
@@ -428,7 +436,7 @@ def test_convert_to_anthropic_drops_system_roles(client: MultiProviderClient) ->
             {"role": "user", "content": "real"},
         ]
     )
-    assert [m["content"] for m in out] == ["real"]
+    assert [m["content"] for m in out] == ["hi", "real"]
 
 
 def test_convert_to_anthropic_passes_block_lists_through(client: MultiProviderClient) -> None:

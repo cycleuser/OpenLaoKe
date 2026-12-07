@@ -510,15 +510,17 @@ class MultiProviderClient:
             role = msg.get("role", "user")
             content = msg.get("content", "")
 
-            # Skip system role and system_injected messages — those travel
-            # separately via the "system" body parameter or [session context].
-            # A prune digest is the exception: it is context the model is
-            # supposed to read, and skipping it meant the model was never told
-            # that the middle of the conversation had been elided.
+            # System role travels in the "system" body parameter. A
+            # system_injected turn is not a system message: it is runtime
+            # context (date, model, memory digest, background notices) the
+            # model is supposed to read, so it is kept as a user turn and
+            # merged by enforce_role_alternation. Dropping it here is why a
+            # model told "Current model: halogen-flash-v2" answered with an
+            # invented model name: the block never reached the request.
             if role == "system" and msg.get("subtype") == "compact":
                 result.append({"role": "user", "content": content})
                 continue
-            if role == "system" or msg.get("system_injected"):
+            if role == "system":
                 continue
 
             # Content is already in Anthropic content-block format with cache_control
@@ -600,10 +602,9 @@ class MultiProviderClient:
             role = msg.get("role", "user")
             content = msg.get("content", "")
 
-            # Skip system_injected messages — those are [session context] blocks
-            if msg.get("system_injected"):
-                continue
-
+            # A system_injected turn is runtime context (date, model, memory
+            # digest, background notices), not a system message: it stays in
+            # the conversation as a user turn so the model can read it.
             # Handle OpenAI native tool format
             if role == "tool":
                 result.append(

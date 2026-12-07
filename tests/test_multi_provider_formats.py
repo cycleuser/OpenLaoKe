@@ -183,7 +183,7 @@ def test_anthropic_conversion_survives_unparseable_tool_arguments() -> None:
     assert converted[-1]["content"][0]["input"] == {}
 
 
-def test_anthropic_conversion_drops_system_injected_turns() -> None:
+def test_anthropic_conversion_keeps_system_injected_turns() -> None:
     client = client_for(provider(ProviderType.ANTHROPIC))
     converted = client._convert_messages_for_provider(
         [
@@ -192,7 +192,9 @@ def test_anthropic_conversion_drops_system_injected_turns() -> None:
         ],
         ProviderType.ANTHROPIC,
     )
-    assert [m["content"] for m in converted] == ["hi"]
+    # Adjacent user turns are merged, so the provider still sees legal
+    # alternation while the runtime context reaches the model.
+    assert [m["content"] for m in converted] == ["hi\n[session context]"]
 
 
 def test_openai_conversion_uses_flat_tool_turns() -> None:
@@ -232,7 +234,7 @@ def test_openai_conversion_appends_to_the_previous_assistant_turn() -> None:
     assert [tc["id"] for tc in converted[1]["tool_calls"]] == ["c1", "c2"]
 
 
-def test_openai_conversion_keeps_native_assistant_tool_calls_and_drops_injected() -> None:
+def test_openai_conversion_keeps_native_assistant_tool_calls_and_injected_context() -> None:
     client = client_for()
     native = {
         "role": "assistant",
@@ -248,9 +250,11 @@ def test_openai_conversion_keeps_native_assistant_tool_calls_and_drops_injected(
         ProviderType.OPENAI,
     )
 
-    # Native assistant turns pass through with their tool_calls intact.
+    # Native assistant turns pass through with their tool_calls intact, and
+    # the runtime context follows as its own user turn.
     assert converted[1] == native
-    assert [m["role"] for m in converted] == ["user", "assistant"]
+    assert [m["role"] for m in converted] == ["user", "assistant", "user"]
+    assert converted[2]["content"] == "[ctx]"
 
 
 # --------------------------------------------------------------------------- #
