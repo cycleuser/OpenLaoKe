@@ -297,3 +297,48 @@ def test_a_segment_that_is_only_separators_is_skipped(monkeypatch) -> None:
     monkeypatch.setattr(command_risk, "_segments", lambda _command: ["ls", "   "])
 
     assert command_risk.assess("ls", "/tmp/work").tier == SAFE
+
+
+# --------------------------------------------------------------------------- #
+# quoting: an operator inside quotes is an argument, not a shell operator
+# --------------------------------------------------------------------------- #
+QUOTED_CASES = [
+    ("jq '.providers.providers | keys' config.json", SAFE),
+    ("""jq -r '.providers | to_entries[] | "\\(.key)\\t\\(.value.base_url)"' config.json""", SAFE),
+    ('grep -n "openlaoke\\|anthropic\\|base_url" config.json', SAFE),
+    ("rg 'a|b|c' src/", SAFE),
+    ('echo "one; two && three"', SAFE),
+    ("printenv PATH", SAFE),
+    ("id -u", SAFE),
+    ("df -h", SAFE),
+    ("diff a.txt b.txt", SAFE),
+]
+
+UNQUOTED_CASES = [
+    ("python3 -c 'import json; print(1)'", CONFIRM),
+    ("echo hi && rm build/x.o", LOW),
+]
+
+
+def test_operators_inside_quotes_do_not_split_the_command() -> None:
+    """`jq '.a | keys'` is one command; a bare splitter saw a command named `keys`."""
+    for command, expected in QUOTED_CASES:
+        result = assess(command, "/tmp/work")
+        assert result.tier == expected, f"{command} -> {result.tier} ({result.reason})"
+        assert "unrecognised command" not in result.reason, command
+
+
+def test_unquoted_operators_still_split() -> None:
+    for command, expected in UNQUOTED_CASES:
+        assert assess(command, "/tmp/work").tier == expected, command
+
+
+def test_inline_code_says_why_it_needs_justification() -> None:
+    result = assess("python3 -c 'print(1)'", "/tmp/work")
+    assert result.tier == CONFIRM
+    assert "inline code" in result.reason
+
+
+def test_a_quoted_redirect_is_not_a_write() -> None:
+    assert assess('grep "a > b" notes.txt', "/tmp/work").tier == SAFE
+    assert assess('echo "x > /etc/passwd"', "/tmp/work").tier == SAFE

@@ -28,8 +28,15 @@ def _clean(path: str) -> str:
 
 
 def resolve_path(path: str, cwd: str) -> str:
-    """Resolve a path relative to cwd, normalising it."""
+    """Resolve a path relative to cwd, normalising it.
+
+    ``~`` is expanded first: a model that writes ``~/.openlaoke/config.json``
+    means the home directory, not a directory called ``~`` inside the working
+    directory, and joining it onto the cwd pointed every tool at the wrong file.
+    """
     path = _clean(path)
+    if path.startswith("~"):
+        path = os.path.expanduser(path)
     if os.path.isabs(path):
         return os.path.normpath(path)
     return os.path.normpath(os.path.join(cwd, path))
@@ -111,15 +118,46 @@ _SYSTEM_READ_PREFIXES = (
 )
 
 
+_SENSITIVE_HOME_PATHS = (
+    ".ssh",
+    ".aws",
+    ".gnupg",
+    ".netrc",
+    ".kube",
+    ".docker/config.json",
+    ".config/gh",
+    ".config/gcloud",
+    ".config/hub",
+)
+
+
+def _is_sensitive_home_path(real: str) -> bool:
+    """Credential stores under ``$HOME`` that a read tool should not open.
+
+    ``$HOME`` itself is readable — the agent legitimately inspects
+    ``~/.openlaoke`` — but keys and cloud tokens are a different matter: a
+    directory listing of them is harmless, their contents are not, and a model
+    that greps them can leak a whole account into a transcript.
+    """
+    home = os.path.realpath(os.path.expanduser("~"))
+    for relative in _SENSITIVE_HOME_PATHS:
+        target = os.path.join(home, relative)
+        if real == target or real.startswith(target + os.sep):
+            return True
+    return False
+
+
 def validate_read_path(resolved: str, cwd: str) -> str | None:
     """Like :func:`validate_path`, but also allows reading common system
     paths (``/proc``, ``/etc``, ``/sys``, ``/usr``, ...). Read-only tools use
     this so inspecting the machine is not blocked; writers keep the strict
     workspace/home confinement."""
+    real = os.path.realpath(resolved)
+    if _is_sensitive_home_path(real):
+        return f"Path '{resolved}' is a credential store; ask the user before reading it"
     error = validate_path(resolved, cwd)
     if error is None:
         return None
-    real = os.path.realpath(resolved)
     for prefix in _SYSTEM_READ_PREFIXES:
         if real == prefix or real.startswith(prefix + "/"):
             return None

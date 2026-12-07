@@ -52,6 +52,7 @@ def system_prompt_blocks(
         f"- Python: {platform.python_version()}",
         f"- Working directory: {app_state.get_cwd()}",
         f"- Shell: {os.environ.get('SHELL', '/bin/bash')}",
+        f"- Model: {getattr(app_state.session_config, 'model', '') or 'unset'}",
     ]
     git_branch = _get_git_branch(app_state.get_cwd())
     if git_branch:

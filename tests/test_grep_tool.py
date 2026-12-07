@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -75,12 +76,12 @@ def test_a_missing_directory_is_reported(tree) -> None:
     assert "Directory not found" in result.content
 
 
-def test_a_path_outside_the_workspace_is_refused(tree) -> None:
-    """Reading /etc is allowed; reading a private home directory is not."""
+def test_a_credential_store_is_refused(tree) -> None:
+    """Reading /etc is allowed; grepping a private key directory is not."""
     result = grep(tree, pattern="root", path="~/.ssh")
 
     assert result.is_error is True
-    assert "outside" in result.content.lower() or "path" in result.content.lower()
+    assert "credential" in result.content.lower()
 
 
 # --------------------------------------------------------------------------- #
@@ -459,3 +460,12 @@ def test_gitignored_files_are_skipped_inside_kept_directories(tree) -> None:
     result = grep(tree, pattern="render inside a log")
 
     assert "No matches" in result.content
+
+
+def test_a_home_relative_path_resolves_to_the_home_directory(tmp_path) -> None:
+    """`~/.openlaoke/config.json` used to be looked for inside the working directory."""
+    from openlaoke.utils.path_safety import resolve_path
+
+    resolved = resolve_path("~/.openlaoke/config.json", str(tmp_path))
+    assert resolved.startswith(os.path.expanduser("~") + os.sep), resolved
+    assert str(tmp_path) not in resolved

@@ -29,52 +29,78 @@ LOW = "low"
 SAFE = "safe"
 
 _UNEXPANDABLE = re.compile(r"[$*?~`{}{}]")
-_SEGMENT_SPLIT = re.compile(r"&&|\|\||;|\||&|\n")
+# Command substitution is what makes a target unknowable; a quoted ``'$(x)'``
+# is literal text and must not be read as one.
+_SUBSTITUTION = re.compile(r"\$\(|`|<\(|>\(")
+_QUOTE_CHARS = ("'", '"')
 
 SAFE_BASES = {
     "awk",
+    "base64",
     "basename",
+    "bg",
     "builtin",
     "cat",
     "cd",
+    "cksum",
+    "cmp",
+    "column",
     "command",
+    "cut",
     "date",
+    "df",
+    "diff",
     "dirname",
     "du",
     "echo",
     "egrep",
     "env",
     "exit",
+    "expand",
     "export",
     "false",
-    "fgrep",
-    "find",
     "fg",
-    "bg",
+    "fgrep",
+    "file",
+    "find",
+    "fold",
     "git",
     "grep",
     "head",
     "hostname",
+    "id",
     "jobs",
+    "join",
     "jq",
     "less",
     "ls",
     "md5",
     "md5sum",
+    "nl",
+    "od",
+    "paste",
+    "printenv",
     "printf",
     "pwd",
     "read",
+    "readlink",
+    "realpath",
     "return",
     "rg",
     "sed",
+    "seq",
     "set",
     "sha1sum",
     "sha256sum",
+    "shasum",
     "sleep",
     "sort",
     "stat",
+    "strings",
     "tail",
     "test",
+    "tr",
+    "tree",
     "true",
     "type",
     "uname",
@@ -84,6 +110,7 @@ SAFE_BASES = {
     "wc",
     "which",
     "whoami",
+    "xxd",
 }
 SAFE_GIT_SUBCOMMANDS = {
     "blame",
@@ -244,8 +271,97 @@ class RiskAssessment:
         return self.tier == CATASTROPHIC
 
 
+def _quote_spans(command: str) -> list[tuple[int, int, str]]:
+    """``(start, end, quote)`` for every quoted span, ``end`` exclusive."""
+    spans: list[tuple[int, int, str]] = []
+    index = 0
+    length = len(command)
+    while index < length:
+        char = command[index]
+        if char == "\\":
+            index += 2
+            continue
+        if char in _QUOTE_CHARS:
+            quote = char
+            start = index
+            index += 1
+            while index < length:
+                if command[index] == "\\" and quote == '"':
+                    index += 2
+                    continue
+                if command[index] == quote:
+                    index += 1
+                    break
+                index += 1
+            spans.append((start, index, quote))
+            continue
+        index += 1
+    return spans
+
+
+def _mask_quoted(
+    command: str, spans: list[tuple[int, int, str]], *, keep: str | None = None
+) -> tuple[str, dict[str, str]]:
+    """Replace quoted spans with inert markers.
+
+    The shell decides what an operator means before any command sees it, and a
+    quoted ``|`` is an argument, not a pipe. Markers keep the operators inside
+    quotes out of the splitter; ``keep`` leaves spans opened by that quote
+    character visible, so a double-quoted ``"$(cmd)"`` still reads as command
+    substitution while ``'$(cmd)'`` does not.
+    """
+    if not spans:
+        return command, {}
+    placeholders: dict[str, str] = {}
+    pieces: list[str] = []
+    cursor = 0
+    for position, (start, end, quote) in enumerate(spans):
+        if keep is not None and quote == keep:
+            continue
+        marker = f"\x00q{position}\x00"
+        placeholders[marker] = command[start:end]
+        pieces.append(command[cursor:start])
+        pieces.append(marker)
+        cursor = end
+    pieces.append(command[cursor:])
+    return "".join(pieces), placeholders
+
+
+def _unmask(text: str, placeholders: dict[str, str]) -> str:
+    for marker, original in placeholders.items():
+        text = text.replace(marker, original)
+    return text
+
+
+def _split_on_operators(text: str) -> list[str]:
+    """Split on ``&&``, ``||``, ``;``, ``|``, ``&`` and newlines."""
+    segments: list[str] = []
+    buffer: list[str] = []
+    index = 0
+    length = len(text)
+    while index < length:
+        pair = text[index : index + 2]
+        if pair in ("&&", "||"):
+            segments.append("".join(buffer))
+            buffer = []
+            index += 2
+            continue
+        char = text[index]
+        if char in ";|&\n":
+            segments.append("".join(buffer))
+            buffer = []
+            index += 1
+            continue
+        buffer.append(char)
+        index += 1
+    segments.append("".join(buffer))
+    return [segment.strip() for segment in segments if segment.strip()]
+
+
 def _segments(command: str) -> list[str]:
-    return [part.strip() for part in _SEGMENT_SPLIT.split(command) if part.strip()]
+    """Split a command line into segments, ignoring operators inside quotes."""
+    masked, placeholders = _mask_quoted(command, _quote_spans(command))
+    return [_unmask(segment, placeholders) for segment in _split_on_operators(masked)]
 
 
 def _split(segment: str) -> list[str]:
@@ -363,9 +479,7 @@ def _fetch_write_targets(tokens: list[str], base: str) -> tuple[list[str], bool]
                 if value != "-":  # "-" means stdout
                     targets.append(value)
                 index += 1
-        elif token.startswith(
-            ("--output=", "--output-document=", "--directory-prefix=")
-        ):
+        elif token.startswith(("--output=", "--output-document=", "--directory-prefix=")):
             targets.append(token.split("=", 1)[1])
         elif token.startswith("-X") and len(token) > 2:
             uploads = uploads or token[2:].upper() not in {"GET", "HEAD"}
@@ -379,14 +493,22 @@ def _fetch_write_targets(tokens: list[str], base: str) -> tuple[list[str], bool]
 def assess(command: str, cwd: str | None = None) -> RiskAssessment:
     """Classify one command line. Every segment must pass for the safest verdict."""
     workdir = os.path.abspath(cwd or os.getcwd())
-    cleaned, redirect_writes, _redirect_reads = _extract_redirects(command)
-    segments = _segments(cleaned)
+    spans = _quote_spans(command)
+    masked, placeholders = _mask_quoted(command, spans)
+    cleaned, redirect_writes, _redirect_reads = _extract_redirects(masked)
+    segments = [_unmask(segment, placeholders) for segment in _split_on_operators(cleaned)]
     if not segments:
         return RiskAssessment(SAFE, "empty command")
 
     for pattern, reason in _CATASTROPHIC_PATTERNS:
         if pattern.search(command):
             return RiskAssessment(CATASTROPHIC, reason)
+
+    # Command substitution survives double quotes but not single quotes, so it
+    # is judged on a copy that keeps double-quoted spans visible.
+    visible, _visible_placeholders = _mask_quoted(command, spans, keep="'")
+    if _SUBSTITUTION.search(visible):
+        return RiskAssessment(CONFIRM, "target depends on command substitution")
 
     worst = SAFE
     reasons: list[str] = []
@@ -401,9 +523,6 @@ def assess(command: str, cwd: str | None = None) -> RiskAssessment:
             reasons.append(f"redirect writes outside the working directory: {target}")
 
     for segment in segments:
-        if any(marker in segment for marker in ("|(", "$(", "`")):
-            return RiskAssessment(CONFIRM, "target depends on command substitution")
-
         tokens = _split(segment)
         if not tokens:
             continue
@@ -464,6 +583,11 @@ def assess(command: str, cwd: str | None = None) -> RiskAssessment:
         if base in CONFIRM_BASES:
             worst = _raise(worst, CONFIRM)
             reasons.append(f"{base} changes state outside the working directory")
+            continue
+
+        if _is_interpreter(base):
+            worst = _raise(worst, CONFIRM)
+            reasons.append(f"{base} runs inline code or a script outside the working directory")
             continue
 
         worst = _raise(worst, CONFIRM)
