@@ -1049,8 +1049,9 @@ def test_wizard_builds_a_preset_that_is_not_in_the_defaults(monkeypatch) -> None
     from openlaoke.core.provider_presets import wizard_presets
 
     presets = wizard_presets()
-    target = next(preset for preset in presets if preset.key == "cycleuser-llm")
+    target = next(preset for preset in presets if preset.key == "deepseek")
     config = AppConfig()
+    config.providers.providers.pop(target.key, None)
     assert target.key not in config.providers.providers
 
     def fake_ask(question: str, **kwargs: Any) -> str:
@@ -1061,11 +1062,11 @@ def test_wizard_builds_a_preset_that_is_not_in_the_defaults(monkeypatch) -> None
         if "configuration source" in question:
             return kwargs["choices"][-1]
         if "API Key" in question:
-            return "cu-key"
+            return "ds-key"
         if "API Base URL" in question:
             return kwargs.get("default") or target.base_url
         if "Model name" in question:
-            return "cu-model"
+            return "ds-model"
         if "Select model" in question:
             return "1"
         if "Select proxy mode" in question:
@@ -1077,11 +1078,11 @@ def test_wizard_builds_a_preset_that_is_not_in_the_defaults(monkeypatch) -> None
 
     result = run_config_wizard(config)
 
-    built = result.providers.providers["cycleuser-llm"]
+    built = result.providers.providers["deepseek"]
     assert built.base_url == target.base_url
-    assert built.api_key == "cu-key"
-    assert built.default_model == "cu-model"
-    assert result.providers.active_provider == "cycleuser-llm"
+    assert built.api_key == "ds-key"
+    assert built.default_model == "deepseek-flash"
+    assert result.providers.active_provider == "deepseek"
 
 
 def test_wizard_creates_the_custom_provider_entry_when_it_is_missing(monkeypatch) -> None:

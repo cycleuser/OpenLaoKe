@@ -109,7 +109,7 @@ async def test_listing_marks_the_current_provider_and_masks_keys(state, wiring) 
 async def test_listing_dedupes_generic_openai_compatible_aliases(state, wiring) -> None:
     shared = "https://gw.example.com/v1"
     providers = {
-        "cycleuser-llm": ProviderConfig(
+        "acme-llm": ProviderConfig(
             provider_type=ProviderType.OPENAI_COMPATIBLE,
             api_key="k-1234567890123",
             base_url=shared,
@@ -122,13 +122,13 @@ async def test_listing_dedupes_generic_openai_compatible_aliases(state, wiring) 
             models=["m1"],
         ),
     }
-    set_config(wiring, providers, active="cycleuser-llm", model="m1")
+    set_config(wiring, providers, active="acme-llm", model="m1")
     message = (await ModelCommand().execute(ctx(state))).message
     # The generic duplicate disappears unless it is the current provider.
     assert "openai_compatible" not in message.split("Unreachable")[0].replace(
         "Current:", ""
-    ) or " * cycleuser-llm" in message
-    assert "cycleuser-llm" in message
+    ) or " * acme-llm" in message
+    assert "acme-llm" in message
 
 
 @pytest.mark.asyncio

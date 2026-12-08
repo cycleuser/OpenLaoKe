@@ -2,8 +2,8 @@
 
 The wizard used to offer 25 providers and a separate prompt branch for each.
 Most users only need a local server or one cloud endpoint, so this module keeps
-a short, honest list: the common providers plus the CycleUser OpenAI-compatible
-endpoints that opencode already uses.
+a short, honest list: the common providers only. Private endpoints belong in a
+user's own config, not in the shipped defaults.
 
 API keys are never stored here. Each preset names an environment variable; the
 wizard and `/model add` read it if present and otherwise ask the user.
@@ -119,49 +119,6 @@ PRESETS: tuple[ProviderPreset, ...] = (
         env_var="OPENCODE_API_KEY",
         hint="Free tier may work without a key.",
     ),
-    # The endpoints opencode is already configured with. Same model families
-    # jcode and the OpenLaoKe benchmark use.
-    ProviderPreset(
-        key="cycleuser-llm",
-        label="CycleUser LLM (halogen-flash-v2)",
-        provider_type=ProviderType.OPENAI_COMPATIBLE,
-        base_url="https://llm.cycleuser.com/v1",
-        models=("halogen-flash-v2",),
-        default_model="halogen-flash-v2",
-        env_var="CYCLEUSER_LLM_API_KEY",
-        hint="262k-context flash model on llm.cycleuser.com.",
-    ),
-    ProviderPreset(
-        key="cycleuser-ai",
-        label="CycleUser AI (qwen4 abliterated)",
-        provider_type=ProviderType.OPENAI_COMPATIBLE,
-        base_url="https://ai.cycleuser.com/v1",
-        models=("qwen4-35b-a3b-abliterated-iq4-xs",),
-        default_model="qwen4-35b-a3b-abliterated-iq4-xs",
-        env_var="CYCLEUSER_AI_API_KEY",
-        hint="35B-A3B MoE, 1M context, on ai.cycleuser.com.",
-    ),
-    ProviderPreset(
-        key="cycleuser-work",
-        label="CycleUser Work (qwen4 strata)",
-        provider_type=ProviderType.OPENAI_COMPATIBLE,
-        base_url="https://work.cycleuser.com/v1",
-        models=("qwen4-35b-a3b-strata",),
-        default_model="qwen4-35b-a3b-strata",
-        env_var="CYCLEUSER_WORK_API_KEY",
-        hint="35B-A3B MoE, 1M context, on work.cycleuser.com.",
-    ),
-    # Same host, different model and different key: OpenLaoKe keeps one key per
-    # provider entry, so the two work.cycleuser.com models are two entries.
-    ProviderPreset(
-        key="cycleuser-work-gemma",
-        label="CycleUser Work (gemma4)",
-        provider_type=ProviderType.OPENAI_COMPATIBLE,
-        base_url="https://work.cycleuser.com/v1",
-        models=("gemma-4-26b-a4b-ud-q3_k_m",),
-        default_model="gemma-4-26b-a4b-ud-q3_k_m",
-        env_var="CYCLEUSER_WORK_GEMMA_API_KEY",
-    ),
 )
 
 PRESETS_BY_KEY: dict[str, ProviderPreset] = {p.key: p for p in PRESETS}
@@ -176,10 +133,6 @@ WIZARD_ORDER: tuple[str, ...] = (
     "google",
     "openrouter",
     "opencode",
-    "cycleuser-llm",
-    "cycleuser-ai",
-    "cycleuser-work",
-    "cycleuser-work-gemma",
 )
 
 

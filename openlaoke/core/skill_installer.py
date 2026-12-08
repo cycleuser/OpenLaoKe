@@ -71,7 +71,7 @@ class SkillInstaller:
         """Install skills from a GitHub repository.
 
         Supports two formats:
-        1. Repos with skills.json index (like cycleuser/Skills)
+        1. Repos with a skills.json index at the repository root
         2. Direct skill directories with SKILL.md
         """
         # Normalize URL

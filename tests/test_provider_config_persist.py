@@ -37,14 +37,14 @@ def test_preset_provider_roundtrips(tmp_path, monkeypatch) -> None:
     from openlaoke.core.provider_presets import get_preset
 
     config = config_module.AppConfig()
-    config.providers.providers["cycleuser-llm"] = get_preset("cycleuser-llm").build("secret")
+    config.providers.providers["deepseek"] = get_preset("deepseek").build("secret")
     config_module.save_config(config)
 
     reloaded = config_module.load_config()
-    provider = reloaded.providers.providers["cycleuser-llm"]
-    assert provider.base_url == "https://llm.cycleuser.com/v1"
-    assert provider.models == ["halogen-flash-v2"]
-    assert provider.default_model == "halogen-flash-v2"
+    provider = reloaded.providers.providers["deepseek"]
+    assert provider.base_url == "https://api.deepseek.com/v1"
+    assert provider.models == ["deepseek-flash", "deepseek-v4-pro"]
+    assert provider.default_model == "deepseek-flash"
 
 
 def test_builtin_models_are_not_frozen_by_config(tmp_path, monkeypatch) -> None:
@@ -173,15 +173,15 @@ def test_a_saved_default_model_missing_from_the_list_is_repaired(tmp_path, monke
 
     data = {
         "providers": {
-            "active_provider": "cycleuser-llm",
+            "active_provider": "acme-llm",
             "active_model": "",
             "providers": {
-                "cycleuser-llm": {
+                "acme-llm": {
                     "provider_type": "openai_compatible",
                     "api_key": "k",
-                    "base_url": "https://llm.cycleuser.com/v1",
-                    "default_model": "halogen",
-                    "models": ["halogen-flash-v2"],
+                    "base_url": "https://gw.example.com/v1",
+                    "default_model": "demo",
+                    "models": ["demo-pro"],
                 }
             },
         }
@@ -189,7 +189,7 @@ def test_a_saved_default_model_missing_from_the_list_is_repaired(tmp_path, monke
     (tmp_path / "config.json").write_text(__import__("json").dumps(data), encoding="utf-8")
 
     loaded = config_module.load_config()
-    provider = loaded.providers.providers["cycleuser-llm"]
+    provider = loaded.providers.providers["acme-llm"]
 
-    assert provider.default_model == "halogen-flash-v2"
-    assert loaded.providers.get_active_model() == "halogen-flash-v2"
+    assert provider.default_model == "demo-pro"
+    assert loaded.providers.get_active_model() == "demo-pro"

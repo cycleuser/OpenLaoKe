@@ -25,7 +25,7 @@ def _provider_from_saved(name: str, pdata: dict[str, Any]) -> ProviderConfig:
     """Rebuild a provider that is not in the built-in defaults.
 
     Presets supply their own type/base URL/model list, so a provider added by
-    ``/model add cycleuser-llm`` survives the next load. Unknown custom
+    ``/model add acme-llm`` survives the next load. Unknown custom
     providers fall back to an OpenAI-compatible config.
     """
     from openlaoke.core.provider_presets import PRESETS_BY_KEY

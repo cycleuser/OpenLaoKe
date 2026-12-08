@@ -16,9 +16,9 @@ import pytest
 
 from openlaoke.core.skill_installer import SkillInstaller, safe_skill_name
 
-RAW = "https://raw.githubusercontent.com/cycleuser/Skills/main"
-API = "https://api.github.com/repos/cycleuser/Skills/contents"
-REPO = "https://github.com/cycleuser/Skills"
+RAW = "https://raw.githubusercontent.com/exampleowner/Skills/main"
+API = "https://api.github.com/repos/exampleowner/Skills/contents"
+REPO = "https://github.com/exampleowner/Skills"
 
 
 class Server:

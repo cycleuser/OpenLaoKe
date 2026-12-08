@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.51] - 2026-12-08
+
+### Removed
+- **Private CycleUser endpoints are no longer provider presets**
+  (`core/provider_presets.py`): `cycleuser-llm`, `cycleuser-ai`,
+  `cycleuser-work` and `cycleuser-work-gemma` are gone from the setup wizard and
+  `/model add`. Private endpoints belong in a user's own
+  `~/.openlaoke/config.json`, not in the package defaults. A config that already
+  contains those provider entries keeps working; nothing is deleted from it.
+
 ## [0.1.50] - 2026-12-08
 
 ### Added
