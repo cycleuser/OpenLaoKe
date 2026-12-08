@@ -75,6 +75,12 @@ _KV_PATTERN = re.compile(r"(\w[\w_]*)\s*=\s*")
 _BRACE_CALL = re.compile(r"\b(\w+)\s*\{(.+)\}", re.DOTALL)
 _BRACE_KV = re.compile(r"(\w+)\s*:\s*<\|[^|]*\|[^>]*>")
 
+LOCAL_ANSWER_ENDERS = '。！？.!?）)】”"'
+LOCAL_FINALIZE_PROMPT = (
+    "停止调用工具。只根据上面已经得到的结果，用中文直接给出最终回答："
+    "结论先行，最多 8 行；不要用表格，不要描述接下来要做什么，也不要再请求工具。"
+)
+
 
 @dataclass
 class StreamedTurn:
@@ -109,6 +115,8 @@ class REPL:
         self._artifact_written: set[str] = set()
         self._artifact_verified = False
         self._force_final = False
+        self._local_finalize_done = False
+        self._local_tool_rounds = 0
         self._turn_failures: list[str] = []
 
         self._reset_terminal()
@@ -426,7 +434,7 @@ class REPL:
             return
 
         if result.is_toggle_thinking:
-            self._show_thinking_full()
+            self._toggle_thinking_display()
             return
 
         user_input = result.text
@@ -998,6 +1006,29 @@ class REPL:
                     "be mid-change; re-check with Read/Bash before continuing.]",
                 )
         self.app_state._persist()
+
+    def _is_local_provider(self) -> bool:
+        config = getattr(self.api, "config", None) if self.api is not None else None
+        if config is None:
+            config = getattr(self.app_state, "multi_provider_config", None)
+        provider = config.get_active_provider() if config is not None else None
+        return bool(provider is not None and getattr(provider, "is_local", False))
+
+    def _local_tool_round_limit(self) -> int:
+        size = self._guard.model_size if self._guard else "small"
+        return {"tiny": 6, "small": 8, "medium": 10, "large": 12}.get(size, 8)
+
+    def _request_local_finalize(self, messages: list[Any]) -> None:
+        self._local_finalize_done = True
+        self._force_final = True
+        messages.append({"role": "user", "content": LOCAL_FINALIZE_PROMPT})
+
+    @staticmethod
+    def _looks_truncated(text: str) -> bool:
+        stripped = text.rstrip()
+        if len(stripped) < 60:
+            return False
+        return stripped[-1] not in LOCAL_ANSWER_ENDERS
 
     def _resolve_max_iterations(self) -> int:
         # An unattended run is not a turn with a tool-call budget: it is a shift.
@@ -1616,6 +1647,8 @@ class REPL:
         self._artifact_written = set()
         self._artifact_verified = False
         self._force_final = False
+        self._local_finalize_done = False
+        self._local_tool_rounds = 0
         self._turn_failures = []
 
         messages = self._history_to_messages()
@@ -1672,7 +1705,10 @@ class REPL:
                     if limit_msg:
                         messages.append({"role": "user", "content": limit_msg})
                         if self._guard.task_tool_calls >= self._guard.max_task_tool_calls:
-                            break
+                            if self._is_local_provider() and not self._local_finalize_done:
+                                self._request_local_finalize(messages)
+                            else:
+                                break
 
                 if not self.api:
                     return
@@ -1727,6 +1763,15 @@ class REPL:
                         self.app_state.set_error("Model returned no output")
                         break
 
+                    if (
+                        self._is_local_provider()
+                        and not tool_uses
+                        and not content_text.strip()
+                        and not self._local_finalize_done
+                    ):
+                        self._request_local_finalize(messages)
+                        continue
+
                     if self._guard:
                         quality_msg = self._guard.check_after_api_call(content_text, len(tool_uses))
                         if quality_msg:
@@ -1751,13 +1796,22 @@ class REPL:
                                 < self._guard.max_parse_failures
                             )
 
+                    fallback_to_thinking = bool(
+                        reasoning_text.strip()
+                        and not content_text.strip()
+                        and self.app_state.thinking_enabled
+                    )
                     if reasoning_text:
                         self._last_thinking = reasoning_text
                         self.app_state.last_thinking = reasoning_text
                         self._thinking_duration = (
                             (time.time() - self._turn_start) * 1000 if self._turn_start else 0
                         )
-                        self._display_thinking_inline(reasoning_text)
+                        if not fallback_to_thinking:
+                            self._display_thinking_inline(reasoning_text)
+
+                    if fallback_to_thinking:
+                        content_text = reasoning_text.strip()
 
                     if content_text:
                         self._render_response(content_text)
@@ -1826,6 +1880,16 @@ class REPL:
                         ):
                             self.console.print(f"  [{self._c('success')}]Task complete (DONE)[/]")
                             break
+                        if (
+                            self._is_local_provider()
+                            and self._local_finalize_done
+                            and self._looks_truncated(content_text)
+                        ):
+                            self.console.print(
+                                f"  [{self._c('muted')}]"
+                                "(本地模型回答可能被截断；换更大模型或让它少写几行)"
+                                "[/]"
+                            )
                         if self._todo_auto_continue(messages):
                             continue
                         break
@@ -1833,6 +1897,14 @@ class REPL:
                     await self._dispatch_tools(
                         tool_uses, messages, failed_tool_calls, max_repeat_calls
                     )
+
+                    if tool_uses and self._is_local_provider():
+                        self._local_tool_rounds += 1
+                        if (
+                            self._local_tool_rounds >= self._local_tool_round_limit()
+                            and not self._local_finalize_done
+                        ):
+                            self._request_local_finalize(messages)
 
             except asyncio.CancelledError:
                 self._interrupt_requested = True
@@ -2207,11 +2279,7 @@ class REPL:
         return status
 
     def _display_thinking_inline(self, thinking: str) -> None:
-        enabled = self.app_state.thinking_enabled
-        if not enabled:
-            self.console.print(
-                f"  [{self._c('muted')} dim]Thought: {self._thinking_duration:.0f}ms (Ctrl+G to view)[/]"
-            )
+        if not self.app_state.thinking_enabled:
             return
         lines = thinking.strip().split("\n")
         from rich.text import Text
@@ -2222,10 +2290,21 @@ class REPL:
         if len(lines) > max_show:
             self.console.print(
                 Text(
-                    f"  ... ({len(lines) - max_show} more lines, Ctrl+G to see all)",
+                    f"  ... ({len(lines) - max_show} more lines, Ctrl+G collapses)"
+                    "  /thinking off collapses this",
                     style=self._c("muted"),
                 )
             )
+        else:
+            self.console.print(Text("  /thinking off collapses this", style=self._c("muted")))
+
+    def _toggle_thinking_display(self) -> None:
+        self.app_state.thinking_enabled = not self.app_state.thinking_enabled
+        if self.app_state.thinking_enabled:
+            self.console.print(f"  [{self._c('muted')}]Thinking display: on[/]")
+            self._show_thinking_full()
+        else:
+            self.console.print(f"  [{self._c('muted')}]Thinking display: off[/]")
 
     def _show_thinking_full(self) -> None:
         if not self._last_thinking:
@@ -2245,10 +2324,9 @@ class REPL:
         if not content.strip():
             return
         try:
-            from rich.markdown import Markdown
+            from openlaoke.utils.markdown_render import render_markdown
 
-            md = Markdown(content, code_theme="monokai")
-            self.console.print(md)
+            render_markdown(self.console, content)
         except Exception:
             self.console.print(content)
 

@@ -463,8 +463,10 @@ class MultiProviderClient:
             # Local thinking models reason without bound by default (qwen3 etc.).
             # On a laptop that turns a 3-second answer into minutes and often
             # burns the whole token budget before emitting any tool call, so ask
-            # them to skip thinking unless it was explicitly enabled.
-            body["reasoning_effort"] = "none"
+            # them to skip thinking unless the provider overrides it. Some local
+            # models (LFM3) return an empty answer once thinking is disabled
+            # after a tool result, hence the per-provider escape hatch.
+            body["reasoning_effort"] = provider.local_reasoning_effort or "none"
         elif reasoning_effort:
             body["reasoning_effort"] = reasoning_effort
         return body

@@ -206,6 +206,35 @@ def run(repl: REPL):
 # --------------------------------------------------------------------------- #
 # Tests
 # --------------------------------------------------------------------------- #
+def test_hidden_thinking_is_not_dumped_as_the_answer():
+    r = make_repl(
+        [
+            [
+                StreamChunk(event_type=StreamEventType.REASONING, text="secret reasoning"),
+            ]
+        ]
+    )
+    r.app_state.thinking_enabled = False
+    run(r)
+    out = r.console.file.getvalue()
+    assert "secret reasoning" not in out
+    assert "Thought" not in out
+
+
+def test_visible_thinking_is_used_as_the_answer_once():
+    r = make_repl(
+        [
+            [
+                StreamChunk(event_type=StreamEventType.REASONING, text="only reasoning here"),
+            ]
+        ]
+    )
+    r.app_state.thinking_enabled = True
+    run(r)
+    out = r.console.file.getvalue()
+    assert out.count("only reasoning here") == 1
+
+
 def test_text_only_single_turn():
     r = make_repl([[text("hello "), text("world")]])
     run(r)

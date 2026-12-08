@@ -5,16 +5,16 @@ OpenLaoKe 是 [pi](https://github.com/earendil-works/pi) 的 Python 实现（Pyt
 
 ## 开发命令
 
-**始终使用 conda 的 `dev` 环境。不要使用 venv，永远不要。**
+**dev 环境已于 2026-11-26 删除，统一使用 conda base。不要使用 venv。**
 
 ```bash
-DEV=/Users/fred/miniconda3/envs/dev/bin/python
+PY=/Users/fred/miniconda3/bin/python
 
-$DEV -m pytest                  # 测试（asyncio_mode=auto）
-$DEV -m pytest tests/test_pi_commands.py -v   # 单文件
-$DEV -m ruff check . && $DEV -m ruff format . # 检查+格式化
-$DEV -m mypy openlaoke           # 类型检查（非严格，需显式目标）
-$DEV -m openlaoke ...           # 运行
+$PY -m pytest                  # 测试（asyncio_mode=auto）
+$PY -m pytest tests/test_pi_commands.py -v   # 单文件
+$PY -m ruff check . && $PY -m ruff format . # 检查+格式化
+$PY -m mypy openlaoke           # 类型检查（非严格，需显式目标）
+$PY -m openlaoke ...           # 运行
 ```
 
 ## 运行模式

@@ -94,7 +94,7 @@ class AppState:
     insomnia_auto_accept: bool = True
     insomnia_log_path: str | None = None
     last_thinking: str = ""
-    thinking_enabled: bool = True
+    thinking_enabled: bool = False
     guard_state: dict[str, Any] = field(default_factory=dict)
     compact_state: dict[str, Any] = field(default_factory=dict)
     todo_state: dict[str, Any] = field(default_factory=dict)

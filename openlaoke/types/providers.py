@@ -124,6 +124,7 @@ class ProviderConfig:
     model_labels: dict[str, str] = field(default_factory=dict)
     enabled: bool = True
     is_local: bool = False
+    local_reasoning_effort: str = ""
 
     def is_configured(self) -> bool:
         if self.is_local:

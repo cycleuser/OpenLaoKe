@@ -6,6 +6,45 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.50] - 2026-12-08
+
+### Added
+- **Terminal markdown tables** (`utils/markdown_render.py`): GFM pipe tables are
+  parsed and drawn with `rich.table` — a header rule, aligned columns, CJK widths
+  measured in cells, and cells folding to the terminal width. Prose and code stay
+  on rich's Markdown renderer. The headless `-y` path renders the same way.
+- **Optional local GGUF helper** (`scripts/local_gguf.py`, `docs/local-gguf.md`):
+  downloads a GGUF from ModelScope with resumable transfers, serves it with
+  `llama-server`, and registers the endpoint as an OpenAI-compatible local
+  provider. `--file` serves an existing `.gguf` without touching the network.
+  Standard library only: OpenLaoKe never imports it and never probes for
+  llama.cpp at startup.
+- **`local_reasoning_effort`** (`types/providers.py`, `utils/config.py`): a
+  per-provider override for the effort sent to local endpoints. LFM3's
+  thinkclose build answers directly with `none`, while its imend build returns
+  an empty reply with the same value, so the choice belongs in config.
+
+### Changed
+- **Thinking stays hidden until asked** (`core/state.py`, `core/repl.py`):
+  display defaults to off and prints nothing at all — no summary line, no
+  "hidden characters" note. `Ctrl+G` toggles both directions; `/thinking
+  on|off|show` still works.
+- **Local turns end with an answer** (`core/repl.py`): when a local model hits
+  the tool-call ceiling, returns empty text, or runs past its tool-round budget,
+  the loop asks for a final answer with tools removed instead of breaking
+  silently mid-turn.
+- `--thinking-budget` is now applied before the session config is built, so it
+  actually reaches the request.
+
+### Fixed
+- **Read-only macOS commands were "unrecognised"**
+  (`utils/permissions/command_risk.py`): `sysctl`, `sw_vers`,
+  `system_profiler`, `vm_stat`, `ioreg`, `uptime`, `ps`, `top`, `htop` and
+  friends now classify as safe; `sysctl -w` still needs confirmation.
+- **An empty answer no longer pastes the reasoning** (`core/repl.py`): with
+  thinking hidden, a response with no text prints nothing instead of showing the
+  chain of thought as if it were the answer.
+
 ## [0.1.49] - 2026-12-08
 
 ### Added

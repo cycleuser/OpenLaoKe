@@ -41,6 +41,13 @@ CASES = [
     ("git commit -m work", CONFIRM),
     ("kubectl apply -f app.yaml", CONFIRM),
     ("somebrand-new-tool --run", CONFIRM),
+    ("sysctl -n hw.memsize", SAFE),
+    ("sysctl -w kern.maxfiles=1000", CONFIRM),
+    ("sw_vers", SAFE),
+    ("system_profiler SPHardwareDataType", SAFE),
+    ("vm_stat", SAFE),
+    ("ioreg -l", SAFE),
+    ("ifconfig en0", CONFIRM),
 ]
 
 

@@ -48,6 +48,7 @@ def _provider_from_saved(name: str, pdata: dict[str, Any]) -> ProviderConfig:
         model_labels=dict(pdata.get("model_labels") or {}),
         enabled=bool(pdata.get("enabled", True)),
         is_local=bool(pdata.get("is_local", False)),
+        local_reasoning_effort=str(pdata.get("local_reasoning_effort") or ""),
     )
 
 
@@ -166,6 +167,10 @@ def load_config() -> AppConfig:
                                 p.provider_type = ProviderType(pdata["provider_type"])
                         if "is_local" in pdata:
                             p.is_local = bool(pdata["is_local"])
+                        if "local_reasoning_effort" in pdata:
+                            p.local_reasoning_effort = str(
+                                pdata.get("local_reasoning_effort") or ""
+                            )
                         # Preserve is_local from defaults
                         if name in ("ollama", "lm_studio"):
                             p.is_local = True
@@ -251,6 +256,7 @@ def save_config(config: AppConfig) -> None:
                     "models": p.models,
                     "model_labels": p.model_labels,
                     "is_local": p.is_local,
+                    "local_reasoning_effort": p.local_reasoning_effort,
                     "enabled": p.enabled,
                 }
                 for name, p in config.providers.providers.items()

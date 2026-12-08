@@ -360,6 +360,9 @@ def main() -> None:
     if args.model:
         config.providers.active_model = args.model
 
+    if args.thinking_budget:
+        config.thinking_budget = args.thinking_budget
+
     if args.no_proxy:
         config.proxy_mode = "none"
         config.proxy_url = ""
@@ -536,10 +539,12 @@ async def _run_non_interactive(prompt: str, app_state, config) -> None:
 
     mode = get_mode(getattr(app_state, "harness_mode", None))
     kwargs = engine_kwargs_for(app_state, mode)
+    from openlaoke.utils.markdown_render import render_markdown
+
     policy = EnginePolicy(
         **kwargs,
         tools=registry.get_all_for_prompt(),
-        on_text=lambda text: print(text),
+        on_text=lambda text: render_markdown(console, text),
     )
 
     try:

@@ -35,10 +35,12 @@ _SUBSTITUTION = re.compile(r"\$\(|`|<\(|>\(")
 _QUOTE_CHARS = ("'", '"')
 
 SAFE_BASES = {
+    "arch",
     "awk",
     "base64",
     "basename",
     "bg",
+    "blkid",
     "builtin",
     "cat",
     "cd",
@@ -64,23 +66,40 @@ SAFE_BASES = {
     "file",
     "find",
     "fold",
+    "free",
+    "getconf",
     "git",
     "grep",
+    "groups",
     "head",
+    "hostinfo",
     "hostname",
+    "htop",
     "id",
+    "ioreg",
+    "iostat",
     "jobs",
     "join",
     "jq",
+    "last",
     "less",
+    "locale",
     "ls",
+    "lscpu",
+    "lsblk",
+    "lsmem",
+    "lsof",
     "md5",
     "md5sum",
+    "mdfind",
+    "mdls",
     "nl",
+    "nproc",
     "od",
     "paste",
     "printenv",
     "printf",
+    "ps",
     "pwd",
     "read",
     "readlink",
@@ -97,18 +116,27 @@ SAFE_BASES = {
     "sort",
     "stat",
     "strings",
+    "sw_vers",
+    "sysctl",
+    "system_profiler",
     "tail",
     "test",
+    "top",
     "tr",
     "tree",
     "true",
     "type",
     "uname",
     "uniq",
+    "uptime",
     "unset",
+    "users",
+    "vm_stat",
+    "w",
     "wait",
     "wc",
     "which",
+    "who",
     "whoami",
     "xxd",
 }
@@ -402,6 +430,13 @@ def _is_safe_segment(tokens: list[str], workdir: str) -> bool:
     base = os.path.basename(tokens[0])
     if base == "git" and len(tokens) > 1:
         return tokens[1] in SAFE_GIT_SUBCOMMANDS
+    if base == "sysctl" and any(
+        token in {"-w", "--write"}
+        or token.startswith("--write=")
+        or (token.startswith("-") and not token.startswith("--") and "w" in token[1:])
+        for token in tokens[1:]
+    ):
+        return False
     if base in SAFE_BASES and base not in {"sed", "find"}:
         return True
     if base in {"sed", "find"} and not any(

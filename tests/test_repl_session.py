@@ -1560,7 +1560,20 @@ def test_inline_thinking_hides_the_body_when_disabled(tmp_path) -> None:
 
     r._display_thinking_inline("line one\nline two")
 
-    assert "Thought: 1200ms" in output(r)
+    assert output(r).strip() == ""
+
+
+def test_ctrl_g_toggles_thinking_display(tmp_path) -> None:
+    r = make_repl(tmp_path, ScriptedPrompt([]))
+    r.app_state.thinking_enabled = False
+    r._last_thinking = "line one\nline two"
+
+    r._toggle_thinking_display()
+    assert r.app_state.thinking_enabled is True
+    assert "line one" in output(r)
+
+    r._toggle_thinking_display()
+    assert r.app_state.thinking_enabled is False
 
 
 def test_inline_thinking_shows_at_most_five_lines(tmp_path) -> None:
