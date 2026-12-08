@@ -328,6 +328,12 @@ class TerminalOutputCompressor:
         return "\n".join(result[:30])
 
 
+LOCAL_FINALIZE_PROMPT = (
+    "停止调用工具。只根据上面已经得到的结果，用中文直接给出最终回答："
+    "结论先行，最多 8 行；不要用表格，不要描述接下来要做什么，也不要再请求工具。"
+)
+
+
 @dataclass
 class SmallModelGuard:
     """Runtime guard for small model behavior during task execution.

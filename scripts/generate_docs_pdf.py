@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import os
+from pathlib import Path
 
 import markdown
 from weasyprint import HTML
@@ -232,7 +233,7 @@ def generate_docs_pdf(root_dir: str, output_path: str) -> None:
 
 
 if __name__ == "__main__":
-    root_dir = "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe"
+    root_dir = str(Path(__file__).resolve().parents[1])
     output_dir = os.path.join(root_dir, "pdf_output")
     os.makedirs(output_dir, exist_ok=True)
 

@@ -322,7 +322,11 @@ def test_verification_helper_requires_a_runner_and_the_written_file() -> None:
 def test_a_text_tool_call_is_recovered_instead_of_ending_the_turn() -> None:
     tool_use = ToolUseBlock(id="t1", name="Read", input={"file_path": "a.py"})
     script = [
-        (response('<tool_call>{"name": "Read", "input": {"file_path": "a.py"}}</tool_call>'), None, None),
+        (
+            response('<tool_call>{"name": "Read", "input": {"file_path": "a.py"}}</tool_call>'),
+            None,
+            None,
+        ),
         (response("done"), None, None),
     ]
     result, api, _state = run(script, registry=registry_with(StubTool("Read")))
@@ -334,7 +338,9 @@ def test_a_text_tool_call_is_recovered_instead_of_ending_the_turn() -> None:
 
 
 def test_an_unverified_script_gets_one_nudge() -> None:
-    write = ToolUseBlock(id="t1", name="Write", input={"file_path": "run.py", "content": "print(1)"})
+    write = ToolUseBlock(
+        id="t1", name="Write", input={"file_path": "run.py", "content": "print(1)"}
+    )
     script = [
         (response("", [write]), None, None),
         (response("all done"), None, None),
@@ -557,3 +563,57 @@ def test_a_structured_tool_result_is_json_encoded(tmp_path) -> None:
     result, _api, _state = run(script, registry=registry_with(Structured("Read")))
 
     assert any(m.get("content") == '{"total": 2}' for m in result.messages)
+
+
+def _local_api(script):
+    api = FakeAPI(script)
+    api.config = SimpleNamespace(get_active_provider=lambda: SimpleNamespace(is_local=True))
+    return api
+
+
+def test_a_local_model_that_answers_nothing_gets_a_finalize_turn() -> None:
+    api = _local_api([(response(""), usage(), None), (response("answer"), usage(), None)])
+    result = asyncio.run(
+        run_loop(
+            app_state=create_app_state(cwd="."),
+            api=api,
+            registry=registry_with(ReadTool()),
+            system_prompt="sys",
+            messages=[{"role": "user", "content": "go"}],
+            policy=EnginePolicy(max_iterations=5),
+            model="lfm3-1.7b-q4",
+        )
+    )
+    assert result.stop_reason == STOP_DONE
+    assert result.text == "answer"
+    assert api.calls[-1]["tools"] is None
+    prompts = [m["content"] for m in api.calls[-1]["messages"] if isinstance(m.get("content"), str)]
+    assert any("停止调用工具" in prompt for prompt in prompts)
+
+
+def test_a_local_model_stops_calling_tools_after_its_round_budget() -> None:
+    tool = StubTool("Ping")
+    script = [
+        (
+            response("", [ToolUseBlock(id=f"t{i}", name="Ping", input={"n": i})]),
+            usage(),
+            None,
+        )
+        for i in range(6)
+    ]
+    script.append((response("final"), usage(), None))
+    api = _local_api(script)
+    result = asyncio.run(
+        run_loop(
+            app_state=create_app_state(cwd="."),
+            api=api,
+            registry=registry_with(tool),
+            system_prompt="sys",
+            messages=[{"role": "user", "content": "go"}],
+            policy=EnginePolicy(max_iterations=10, tools=[{"name": "Ping"}]),
+            model="lfm3-1.7b-q4",
+        )
+    )
+    assert result.stop_reason == STOP_DONE
+    assert result.text == "final"
+    assert api.calls[6]["tools"] is None

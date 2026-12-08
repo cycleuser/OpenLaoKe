@@ -268,7 +268,7 @@ Markdown while keeping headings and a table, write a DOCX from a Python script,
 and turn a CSV into JSON. Every agent runs in an isolated directory with the
 same seeded files and a hidden `py_check`.
 
-Harness comparison, same `halogen` model on llm.cycleuser.com:
+Harness comparison, same `halogen` model on a private benchmark endpoint:
 
 | Harness | Passed | Average |
 |---------|--------|---------|
@@ -282,7 +282,7 @@ Model comparison, all through OpenLaoKe:
 | Model | Passed | Average | Notes |
 |-------|--------|---------|-------|
 | `glm-5.3` (Ollama Cloud) | 5/5 | 7.3 s | fastest; clean tool loop |
-| `halogen` (llm.cycleuser.com) | 5/5 | 18.7 s | stable |
+| `halogen` (a private benchmark endpoint) | 5/5 | 18.7 s | stable |
 | Qwen3.5-2B MLX 4-bit (local) | 0/5 | 125.5 s | calls tools, but cannot finish |
 
 Findings:

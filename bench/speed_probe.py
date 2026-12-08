@@ -17,7 +17,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import subprocess
 import time
 import urllib.error
 import urllib.request
@@ -108,7 +107,7 @@ def main() -> None:
         name, rest = spec.split("=", 1)
         base_url, model = rest.rsplit(":", 1)
         runs = [one_run(base_url, model, args.max_tokens) for _ in range(args.repeats)]
-        median = lambda k: sorted(x[k] for x in runs)[len(runs) // 2]  # noqa: E731
+        median = lambda k, runs=runs: sorted(x[k] for x in runs)[len(runs) // 2]  # noqa: E731
         row = {
             "name": name,
             "base_url": base_url,

@@ -6,6 +6,29 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.1.52] - 2026-12-08
+
+### Added
+- **GitHub Actions CI** (`.github/workflows/ci.yml`): ruff and pytest on Python
+  3.12, 3.13 and 3.14 for every push and pull request.
+- **Headless runs finish the way interactive ones do** (`core/engine.py`): the
+  tool-round budget and the empty-answer fallback that ask a local model for a
+  final answer now exist in `run_loop` too, not only in the REPL.
+
+### Changed
+- **`local_reasoning_effort` is validated** (`utils/config.py`): only `none`,
+  `low`, `medium` and `high` survive a load; anything else falls back to the
+  default instead of being forwarded to the server.
+- Python 3.14 is listed in the package classifiers.
+- The PDF generators resolve the repository root from their own location
+  instead of an absolute path under one user's home.
+- Benchmark docs describe the private endpoint generically rather than naming
+  the host.
+
+### Fixed
+- The two benchmark scripts now pass `ruff check .`: a stray import, an import
+  placed below a dataclass, and a loop lambda that captured the wrong variable.
+
 ## [0.1.51] - 2026-12-08
 
 ### Removed

@@ -227,6 +227,24 @@ async def run_loop(
     force_final = False
     unverified_nudges = 0
 
+    from openlaoke.core.small_model_optimizations import (
+        LOCAL_FINALIZE_PROMPT,
+        estimate_model_size_from_name,
+    )
+
+    model_name = model or getattr(getattr(app_state, "session_config", None), "model", "")
+    provider_config = getattr(api, "config", None)
+    active_provider = provider_config.get_active_provider() if provider_config is not None else None
+    is_local = bool(active_provider is not None and getattr(active_provider, "is_local", False))
+    local_limit = {
+        "tiny": 6,
+        "small": 8,
+        "medium": 10,
+        "large": 12,
+    }.get(estimate_model_size_from_name(model_name), 8)
+    local_tool_rounds = 0
+    local_finalized = False
+
     try:
         while iteration < policy.max_iterations:
             if policy.should_stop is not None and policy.should_stop():
@@ -235,6 +253,11 @@ async def run_loop(
 
             iteration += 1
             result.iterations = iteration
+
+            if is_local and not local_finalized and local_tool_rounds >= local_limit:
+                local_finalized = True
+                force_final = True
+                messages.append({"role": "user", "content": LOCAL_FINALIZE_PROMPT})
 
             tools = None if force_final else policy.tools
             if tools is not None and iteration >= policy.max_iterations:
@@ -287,6 +310,18 @@ async def run_loop(
                 result.text_parts.append(content)
                 if policy.on_text is not None:
                     policy.on_text(content)
+
+            if (
+                is_local
+                and not force_final
+                and not tool_uses
+                and not content.strip()
+                and not local_finalized
+            ):
+                local_finalized = True
+                force_final = True
+                messages.append({"role": "user", "content": LOCAL_FINALIZE_PROMPT})
+                continue
 
             messages.append(assistant_message(response))
 
@@ -404,6 +439,9 @@ async def run_loop(
                     verified_artifact = True
                     command = str(tu.input.get("command") or "").lower()
                     verified_names.update(name for name in written_names if name.lower() in command)
+
+            if is_local and tool_uses:
+                local_tool_rounds += 1
 
             if policy.stop_on_verified_artifact and verified_artifact:
                 force_final = True

@@ -17,6 +17,8 @@ from openlaoke.utils.theme import Theme, get_theme, get_theme_names
 
 logger = logging.getLogger(__name__)
 
+LOCAL_REASONING_EFFORTS = frozenset({"none", "low", "medium", "high"})
+
 CONFIG_DIR = Path.home() / ".openlaoke"
 CONFIG_PATH = CONFIG_DIR / "config.json"
 
@@ -168,8 +170,9 @@ def load_config() -> AppConfig:
                         if "is_local" in pdata:
                             p.is_local = bool(pdata["is_local"])
                         if "local_reasoning_effort" in pdata:
-                            p.local_reasoning_effort = str(
-                                pdata.get("local_reasoning_effort") or ""
+                            effort = str(pdata.get("local_reasoning_effort") or "").strip().lower()
+                            p.local_reasoning_effort = (
+                                effort if effort in LOCAL_REASONING_EFFORTS else ""
                             )
                         # Preserve is_local from defaults
                         if name in ("ollama", "lm_studio"):

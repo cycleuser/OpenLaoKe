@@ -193,3 +193,33 @@ def test_a_saved_default_model_missing_from_the_list_is_repaired(tmp_path, monke
 
     assert provider.default_model == "demo-pro"
     assert loaded.providers.get_active_model() == "demo-pro"
+
+
+def test_an_unknown_local_reasoning_effort_is_dropped(tmp_path, monkeypatch) -> None:
+    monkeypatch.setattr(config_module, "CONFIG_DIR", tmp_path)
+    monkeypatch.setattr(config_module, "CONFIG_PATH", tmp_path / "config.json")
+
+    data = {
+        "providers": {
+            "active_provider": "local",
+            "active_model": "m",
+            "providers": {
+                "local": {
+                    "provider_type": "openai_compatible",
+                    "api_key": "",
+                    "base_url": "http://127.0.0.1:8080/v1",
+                    "default_model": "m",
+                    "models": ["m"],
+                    "is_local": True,
+                    "local_reasoning_effort": "bogus",
+                }
+            },
+        }
+    }
+    (tmp_path / "config.json").write_text(__import__("json").dumps(data), encoding="utf-8")
+
+    assert config_module.load_config().providers.providers["local"].local_reasoning_effort == ""
+
+    data["providers"]["providers"]["local"]["local_reasoning_effort"] = "LOW"
+    (tmp_path / "config.json").write_text(__import__("json").dumps(data), encoding="utf-8")
+    assert config_module.load_config().providers.providers["local"].local_reasoning_effort == "low"
