@@ -1,0 +1,74 @@
+{
+  "metadata": {
+    "started": "2026-12-19T17:59:36.481821+08:00",
+    "experiment_kind": "local-harness-mode-and-budget-comparison",
+    "run_id": "20261219-175934",
+    "model": "LFM3 1.7B Q4_K_M",
+    "model_sha256": "5ba1edf4bc3571bf0a093335eb5adef0685a7a4196404a3f5e425af3545857bf",
+    "runner_sha256": "8e8f3fae9a3c194aa6c6211a3006c1fddda0f08c35f3f495f13fd8713695e430",
+    "benchmark_source_sha256": {
+      "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+      "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+      "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+    },
+    "model_server": "llama.cpp 1.1.1",
+    "openlaoke_version": "0.1.52",
+    "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+    "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+    "seed": 42,
+    "harness_mode": "balanced",
+    "autonomy_profile": "adaptive",
+    "autonomy_level": 90,
+    "budget_profile": "quick",
+    "permission_mode": "auto",
+    "context_window": 8192,
+    "timeout_seconds": 90,
+    "request_timeout_seconds": 60,
+    "server_start_timeout": 120,
+    "max_steps": 12,
+    "max_tokens": 1024,
+    "temperature": 1.0,
+    "reasoning": "off",
+    "self_evaluation_enabled": true,
+    "task_total": 1,
+    "task_filter": [
+      "merge"
+    ]
+  },
+  "passed": 1,
+  "total": 1,
+  "pass_rate": 1.0,
+  "by_category": {
+    "coding": {
+      "passed": 1,
+      "total": 1,
+      "pass_rate": 1.0
+    },
+    "daily": {
+      "passed": 0,
+      "total": 0,
+      "pass_rate": 0
+    }
+  },
+  "timed_out": 0,
+  "results": [
+    {
+      "category": "coding",
+      "task": "merge",
+      "passed": true,
+      "verified": true,
+      "timed_out": false,
+      "seconds": 41.2,
+      "verifier_detail": "[1, 2, 3, 4, 5]",
+      "self_evaluation": {
+        "enabled": true,
+        "model": "lfm3-1.7b-q4",
+        "timed_out": false,
+        "parsed": false,
+        "raw": "{\n  \"Review the task and file evidence\": The user asks to create a `merge_sort.py` implementing merge sort and a `__main__` block that sorts `[5, 3, 1, 4, 2]` and prints the result. The provided \"Files produced\" section contains the full content of `merge_sort.py`. It includes:\n  - A `merge_sort` function that recursively splits and merges.\n  - A `merge` helper function.\n  - An `__main__` block defining `data = [5, 3, 1, 4, 2]` and calling `merge_sort(data)`, printing the result.\n\nWe need to verify if this code works correctly. Let's mentally run it:\n  - Input: `[5, 3, 1, 4, 2]`\n  - `merge_sort` splits recursively until single elements.\n  - Then merges back in sorted order.\n  - Expected output after sorting: `[1, 2, 3, 4, 5]`.\n\nThe code seems correct. The file is named `merge_sort.py`. There's no missing requirement; the task explicitly says \"Run it to verify.\" Since we cannot actually run files, but we can reason about correctness.\n\nThus:\n- Return JSON with confidence (high, e.g., 100% because I see the implementation and it should produce correct output).\n- `complete`: true (the file is provided and appears complete for the task).\n- `missing_requirements`: [] (none missing; all parts: merge sort implemented, __main__ block present, input list given, print result).\n- `risks`: maybe none obvious. But we could mention potential issues like recursion depth for large arrays? Not needed.\n\nWe must output only JSON with those fields.\n\nLet's construct:\n\n{\n  \"confidence\": 100,\n  \"complete\": true,\n  \"missing_requirements\": [],\n  \"risks\": []\n}\n\nBut check: The task says \"Run it to verify.\" We can't run, but we trust. Could there be a bug? Let's double-check the merge logic:\n\n```\ndef merge(left, right):\n    result = []\n    i = j = 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            result.append(left[i])\n            i += 1\n        else:\n            result.append(right[j])\n            j += 1\n    result.extend(left[i",
+        "evaluation": null,
+        "seconds": 20.0
+      }
+    }
+  ]
+}

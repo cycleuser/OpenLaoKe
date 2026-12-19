@@ -1,0 +1,16 @@
+{
+  "started": "2026-12-19T16:51:48.605271+08:00",
+  "run_id": "20261219-165146",
+  "model": "LFM3 1.7B Q4_K_M",
+  "model_sha256": "5ba1edf4bc3571bf0a093335eb5adef0685a7a4196404a3f5e425af3545857bf",
+  "model_server": "llama.cpp 1.1.1",
+  "openlaoke_version": "0.1.52",
+  "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+  "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+  "seed": 42,
+  "autonomy_profile": "freehand",
+  "permission_mode": "auto",
+  "context_window": 16384,
+  "timeout_seconds": 180,
+  "task_total": 20
+}

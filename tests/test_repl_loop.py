@@ -66,9 +66,13 @@ class FakeAPI:
         self.send_calls = 0
         self.close_called = False
         self.requests: list[list[dict]] = []
+        self.request_options: list[dict] = []
 
     async def stream_message(self, **kwargs):
         self.requests.append([dict(m) for m in kwargs.get("messages", [])])
+        self.request_options.append(
+            {key: value for key, value in kwargs.items() if key != "messages"}
+        )
         chunks = self._turns[self.turn_index] if self.turn_index < len(self._turns) else []
         self.turn_index += 1
         for ch in chunks:
@@ -219,6 +223,17 @@ def test_hidden_thinking_is_not_dumped_as_the_answer():
     out = r.console.file.getvalue()
     assert "secret reasoning" not in out
     assert "Thought" not in out
+
+
+def test_session_generation_limits_reach_provider_request():
+    r = make_repl([[text("done")]])
+    r.app_state.session_config.max_tokens = 333
+    r.app_state.session_config.temperature = 0.25
+
+    run(r)
+
+    assert r.api.request_options[0]["max_tokens"] == 333
+    assert r.api.request_options[0]["temperature"] == 0.25
 
 
 def test_visible_thinking_is_used_as_the_answer_once():

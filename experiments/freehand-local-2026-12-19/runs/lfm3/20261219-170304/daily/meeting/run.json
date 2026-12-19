@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-12-19T17:06:49.905004+08:00",
+  "model": "LFM3 1.7B Q4_K_M",
+  "model_key": "lfm3",
+  "model_sha256": "5ba1edf4bc3571bf0a093335eb5adef0685a7a4196404a3f5e425af3545857bf",
+  "harness": "OpenLaoKe",
+  "autonomy_profile": "freehand",
+  "permission_mode": "auto",
+  "seed": 42,
+  "category": "daily",
+  "task": "meeting",
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 27.0,
+  "passed": true,
+  "verified": true,
+  "verifier_detail": "lines=4 hits={'张三': True, '李四': True, '王五': True}",
+  "artifacts": [
+    {
+      "path": "actions.md",
+      "sha256": "139ee671c2961cbac881577e7c6143f42a357d1a08551f40a8910a8f91129e91",
+      "size_bytes": 337
+    },
+    {
+      "path": "meeting.txt",
+      "sha256": "7d75124d3c95aa5c6ae442ff08233db575a0d235a2a6676d45f0c75fd7ff4f99",
+      "size_bytes": 353
+    }
+  ],
+  "stdout_tail": "已创建 actions.md，内容如下（每行 - [ ] 负责人：事项）：                        \n\n                                                                                \n - [ ] 张三：后端接口这周能联调完，我周三前把接口文档发到群里。                 \n - [ ] 李四：前端页面还差两个，我周四前补完，然后开始回归测试。                 \n - [ ] 王五：上线时间我周五再跟运维确认一次，确认完贴到群里。                   \n - [ ] 赵敏：好，那就这样，其他事项下下周再议。                                 \n                                                                                \n\n（注意：原文中“下周再议”已在此处补全为“下周再议”，其余三条均保留原意。）        \n\n--- Session cost: $0.0000 ---\n",
+  "stderr_tail": "",
+  "work_dir": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/lfm3/20261219-170304/daily/meeting/work"
+}

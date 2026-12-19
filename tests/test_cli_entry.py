@@ -8,6 +8,7 @@ get their collaborators replaced the same way.
 from __future__ import annotations
 
 import asyncio
+import os
 import sys
 from types import SimpleNamespace
 from typing import Any
@@ -31,6 +32,7 @@ def isolated_home(tmp_path, monkeypatch):
     for preset in PRESETS:
         if preset.env_var:
             monkeypatch.delenv(preset.env_var, raising=False)
+    monkeypatch.delenv("OPENLAOKE_REQUEST_TIMEOUT", raising=False)
     yield home
 
 
@@ -97,6 +99,15 @@ def test_value_flags_keep_their_value_out_of_the_prompt() -> None:
 
     assert flags == ["-m", "gpt-4o"]
     assert prompt == ["fix", "the", "build"]
+
+
+def test_request_timeout_and_temperature_are_parsed_as_values() -> None:
+    flags, prompt = cli.split_argv(
+        ["--request-timeout", "45", "--temperature", "0.3", "explain", "this"]
+    )
+
+    assert flags == ["--request-timeout", "45", "--temperature", "0.3"]
+    assert prompt == ["explain", "this"]
 
 
 def test_a_dangling_value_flag_does_not_crash() -> None:
@@ -241,6 +252,16 @@ def test_model_and_key_overrides_reach_the_config(monkeypatch, launched) -> None
     assert config.providers.active_model == "gpt-4o-mini"
     assert config.providers.providers["openai"].api_key == "sk-new"
     assert launched["app_state"].session_config.model == "gpt-4o-mini"
+
+
+def test_request_timeout_and_temperature_overrides(monkeypatch, launched) -> None:
+    config = ready_config()
+
+    run_main(monkeypatch, ["--request-timeout", "47", "--temperature", "0.2"], config)
+
+    assert launched["app_state"].session_config.temperature == 0.2
+    assert launched["app_state"].session_config.max_tokens == config.max_tokens
+    assert os.environ["OPENLAOKE_REQUEST_TIMEOUT"] == "47.0"
 
 
 def test_provider_and_base_url_overrides(monkeypatch, launched) -> None:

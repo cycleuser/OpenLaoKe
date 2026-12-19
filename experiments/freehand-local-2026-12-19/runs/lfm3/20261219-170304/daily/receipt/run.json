@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-12-19T17:06:22.890858+08:00",
+  "model": "LFM3 1.7B Q4_K_M",
+  "model_key": "lfm3",
+  "model_sha256": "5ba1edf4bc3571bf0a093335eb5adef0685a7a4196404a3f5e425af3545857bf",
+  "harness": "OpenLaoKe",
+  "autonomy_profile": "freehand",
+  "permission_mode": "auto",
+  "seed": 42,
+  "category": "daily",
+  "task": "receipt",
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 30.9,
+  "passed": true,
+  "verified": true,
+  "verifier_detail": "vendor='城市咖啡（建国路店）' date='2026-03-05' total=60.0 tax=0.06",
+  "artifacts": [
+    {
+      "path": "receipt.json",
+      "sha256": "815fdd38358dbbd7d65bf85ab354753fee1fd08c60a008111b13e0c222fc2940",
+      "size_bytes": 110
+    },
+    {
+      "path": "receipt.txt",
+      "sha256": "f74e6043f4b8f2d90da42f93d4dbd131981f5fca80cb2d0394b0aa09a9adccf5",
+      "size_bytes": 179
+    }
+  ],
+  "stdout_tail": "              \n\n                                                                                \n 城市咖啡（建国路店）                                                           \n 日期：2026年3月5日 14:32                                                       \n 拿铁 x2        38.00                                                           \n 芝士蛋糕 x1    22.00                                                           \n 合计           60.00 元                                                        \n 税率           6%                                                              \n 付款方式：微信                                                                 \n                                                                                \n\n • vendor: 城市咖啡（建国路店）                                                 \n • date: 2026年3月5日 → 2026-03-05                                              \n • total: 合计 60.00 元 → 60.00 (数字)                                          \n • tax_rate: 税率 6% → 0.06                                                     \n\n已生成 receipt.json：                                                           \n\n                                                                                \n {                                                                              \n   \"vendor\": \"城市咖啡（建国路店）\",                                            \n   \"date\": \"2026-03-05\",                                                        \n   \"total\": 60.00,                                                              \n   \"tax_rate\": 0.06                                                             \n }                                                                              \n                                                                                \n\n文件已写入路径                                                                  \n/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026\n-12-19/runs/lfm3/20261219-170304/daily/receipt/work/receipt.json。              \n\n--- Session cost: $0.0000 ---\n",
+  "stderr_tail": "",
+  "work_dir": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/lfm3/20261219-170304/daily/receipt/work"
+}

@@ -1,0 +1,27 @@
+{
+  "generated": "2026-12-19T18:21:22.177964+08:00",
+  "scope": "Local model harness-mode and budget pilot; only runs that recorded request settings as applied are included. Independent task verifiers decide pass/fail.",
+  "runs": [],
+  "comparisons": [],
+  "integrity": {
+    "passed": true,
+    "problems": [],
+    "records": 0,
+    "artifact_hashes_checked": 0,
+    "verifiers_reexecuted": 0
+  },
+  "excluded_legacy_run_ids": [
+    "20261219-175934",
+    "20261219-180108",
+    "20261219-180203",
+    "20261219-180258",
+    "20261219-180347",
+    "20261219-180509",
+    "20261219-181607",
+    "20261219-180731",
+    "20261219-180903",
+    "20261219-181010",
+    "20261219-181134",
+    "20261219-181317"
+  ]
+}

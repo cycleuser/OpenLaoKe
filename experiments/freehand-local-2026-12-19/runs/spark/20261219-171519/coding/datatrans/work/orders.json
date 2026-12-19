@@ -1,0 +1,20 @@
+{
+  "orders": [
+    {
+      "region": "north",
+      "amount": 120.5
+    },
+    {
+      "region": "south",
+      "amount": 80
+    },
+    {
+      "region": "north",
+      "amount": 30
+    },
+    {
+      "region": "east",
+      "amount": 200.25
+    }
+  ]
+}

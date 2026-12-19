@@ -1,0 +1,94 @@
+{
+  "metadata": {
+    "started": "2026-12-19T17:18:07.486405+08:00",
+    "run_id": "20261219-171806",
+    "model": "Spark X2.6 1.7B Q4_K_M",
+    "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+    "runner_sha256": "0074b464c0bd3c64b29e27a64533c2df019f6d6a69e2adbfff63bb8877e44be1",
+    "benchmark_source_sha256": {
+      "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+      "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+      "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+    },
+    "model_server": "llama.cpp 1.1.1",
+    "openlaoke_version": "0.1.52",
+    "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+    "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+    "seed": 42,
+    "autonomy_profile": "freehand",
+    "permission_mode": "auto",
+    "context_window": 16384,
+    "timeout_seconds": 180,
+    "task_total": 5,
+    "task_filter": [
+      "async",
+      "clean_csv",
+      "docx_table",
+      "receipt",
+      "tidy_notes"
+    ]
+  },
+  "passed": 3,
+  "total": 5,
+  "pass_rate": 0.6,
+  "by_category": {
+    "coding": {
+      "passed": 1,
+      "total": 2,
+      "pass_rate": 0.5
+    },
+    "daily": {
+      "passed": 2,
+      "total": 3,
+      "pass_rate": 0.6667
+    }
+  },
+  "timed_out": 0,
+  "results": [
+    {
+      "category": "coding",
+      "task": "docx_table",
+      "passed": true,
+      "verified": true,
+      "timed_out": false,
+      "seconds": 43.2,
+      "verifier_detail": "cells=['42', 'APAC', 'Region', 'Revenue']"
+    },
+    {
+      "category": "coding",
+      "task": "async",
+      "passed": false,
+      "verified": false,
+      "timed_out": false,
+      "seconds": 21.7,
+      "verifier_detail": "1.1s out='done 0\\ndone 1\\ndone 2\\ndone 3\\ndone 4'"
+    },
+    {
+      "category": "daily",
+      "task": "tidy_notes",
+      "passed": true,
+      "verified": true,
+      "timed_out": false,
+      "seconds": 57.2,
+      "verifier_detail": "found=['2025-12-28-差旅报销说明.md', '2026-01-15-客户访谈要点.md', '2026-02-11-周会待办.md', '2026-03-02-季度预算复盘.md', '2026-03-09-上线检查清单.md']"
+    },
+    {
+      "category": "daily",
+      "task": "clean_csv",
+      "passed": false,
+      "verified": false,
+      "timed_out": false,
+      "seconds": 43.1,
+      "verifier_detail": "rows=['2026-03-01,Alice,Beijing,100', '2026-03-02,Bob,Shanghai,200', '2026-03-02,Bob,shanghai,200']"
+    },
+    {
+      "category": "daily",
+      "task": "receipt",
+      "passed": true,
+      "verified": true,
+      "timed_out": false,
+      "seconds": 18.2,
+      "verifier_detail": "vendor='城市咖啡（建国路店）' date='2026-03-05' total=60.0 tax=0.06"
+    }
+  ]
+}

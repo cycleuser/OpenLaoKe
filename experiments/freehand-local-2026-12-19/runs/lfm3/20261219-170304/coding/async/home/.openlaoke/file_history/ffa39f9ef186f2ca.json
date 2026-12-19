@@ -1,0 +1,29 @@
+{
+  "path": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/lfm3/20261219-170304/coding/async/work/fast.py",
+  "snapshots": [
+    {
+      "path": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/lfm3/20261219-170304/coding/async/work/fast.py",
+      "content": "",
+      "timestamp": 1797671001.988878,
+      "checksum": "e3b0c44298fc1c14",
+      "version": 1,
+      "message_id": "session_1797670986"
+    },
+    {
+      "path": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/lfm3/20261219-170304/coding/async/work/fast.py",
+      "content": "import asyncio\n\nasync def main():\n    async with asyncio.ThreadPoolExecutor(max_workers=5) as pool:\n        tasks = [pool.submit(lambda: time.sleep(1)) for _ in range(5)]\n        await asyncio.gather(*tasks)\n    print(\"done 5\")\n\nif __name__ == \"__main__\":\n    asyncio.run(main())\n",
+      "timestamp": 1797671030.2339551,
+      "checksum": "3610b6c36f8ba071",
+      "version": 2,
+      "message_id": "session_1797670986"
+    },
+    {
+      "path": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/lfm3/20261219-170304/coding/async/work/fast.py",
+      "content": "import asyncio\nfrom concurrent.futures import ThreadPoolExecutor\n\nasync def main():\n    with ThreadPoolExecutor(max_workers=5) as pool:\n        tasks = [pool.submit(lambda: time.sleep(1)) for _ in range(5)]\n        await asyncio.gather(*tasks)\n    print(\"done 5\")\n\nif __name__ == \"__main__\":\n    asyncio.run(main())\n",
+      "timestamp": 1797671053.984388,
+      "checksum": "fe932c1f532e412c",
+      "version": 3,
+      "message_id": "session_1797670986"
+    }
+  ]
+}

@@ -149,7 +149,7 @@ def test_env_var_names(provider_type: ProviderType, expected: str) -> None:
 
 def test_provider_status_labels(monkeypatch) -> None:
     assert "local" in _get_provider_status(provider(ProviderType.OLLAMA, is_local=True))
-    assert "FREE" in _get_provider_status(provider(ProviderType.OPENCODE))
+    assert "needs setup" in _get_provider_status(provider(ProviderType.OPENCODE))
     assert "stored" in _get_provider_status(provider(ProviderType.OPENAI, api_key="sk-1"))
 
     monkeypatch.setenv("GROQ_API_KEY", "gsk")
@@ -406,10 +406,17 @@ def test_a_custom_endpoint_falls_back_to_the_first_model(monkeypatch) -> None:
     assert result.providers["mine"].default_model == "chosen"
 
 
-def test_opencode_needs_no_key_and_picks_a_model(monkeypatch) -> None:
+def test_opencode_uses_env_key_and_live_chat_models(monkeypatch) -> None:
+    import openlaoke.core.model_discovery as discovery
     from openlaoke.types.providers import MultiProviderConfig
 
-    script(monkeypatch, {"Select model": "2"})
+    script(monkeypatch, {"Select configuration source": "1", "Select model": "2"})
+
+    async def discover(_provider, **_kwargs):
+        return ["chat-a", "chat-b"], {"chat-b": "Chat B"}
+
+    monkeypatch.setattr(discovery, "discover_model_details", discover)
+    monkeypatch.setenv("OPENCODE_API_KEY", "oc-env")
     config = MultiProviderConfig(
         providers={"opencode": provider(ProviderType.OPENCODE, models=["free-a", "free-b"])},
         active_provider="opencode",
@@ -417,7 +424,9 @@ def test_opencode_needs_no_key_and_picks_a_model(monkeypatch) -> None:
 
     result = _configure_provider(config, "opencode")
 
-    assert result.providers["opencode"].default_model == "free-b"
+    assert result.providers["opencode"].default_model == "chat-b"
+    assert result.providers["opencode"].models == ["chat-a", "chat-b"]
+    assert result.providers["opencode"].api_key == "oc-env"
     assert result.providers["opencode"].enabled is True
 
 

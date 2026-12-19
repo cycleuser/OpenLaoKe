@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import math
 import os
 import sys
 from typing import Any
@@ -34,6 +35,8 @@ _VALUE_FLAGS = frozenset(
         "--base-url",
         "--proxy",
         "--max-tokens",
+        "--temperature",
+        "--request-timeout",
         "--thinking-budget",
         "--reasoning-effort",
         "--mode",
@@ -82,16 +85,15 @@ def _interactive_terminal() -> bool:
 def _provider_usable(provider: Any) -> bool:
     """True when this provider could answer a request right now.
 
-    ``is_configured`` says "ready on paper": opencode is ready because it
-    exists, and a local server is ready because something answered the probe.
-    A keyless remote provider is not usable at all.
+    Local providers need a responding server; remote providers need credentials.
     """
     from openlaoke.types.providers import ProviderType
 
     if not getattr(provider, "enabled", True):
         return False
     if provider.provider_type == ProviderType.OPENCODE:
-        return False
+        key = (provider.api_key or os.environ.get("OPENCODE_API_KEY", "")).strip()
+        return bool(key) and key != "none"
     if not provider.is_local:
         key = (provider.api_key or "").strip()
         return bool(key) and key != "none"
@@ -209,6 +211,18 @@ def main() -> None:
         help="Maximum tokens in response",
     )
     parser.add_argument(
+        "--temperature",
+        type=float,
+        default=None,
+        help="Sampling temperature",
+    )
+    parser.add_argument(
+        "--request-timeout",
+        type=float,
+        default=None,
+        help="Provider HTTP request timeout in seconds",
+    )
+    parser.add_argument(
         "--thinking-budget",
         type=int,
         default=None,
@@ -304,6 +318,14 @@ def main() -> None:
 
     args = parser.parse_args(filtered_argv)
     args.prompt = " ".join(prompt_parts) if prompt_parts else None
+    if args.request_timeout is not None:
+        if not math.isfinite(args.request_timeout) or not 1 <= args.request_timeout <= 3600:
+            parser.error("--request-timeout must be between 1 and 3600 seconds")
+        os.environ["OPENLAOKE_REQUEST_TIMEOUT"] = str(args.request_timeout)
+    if args.temperature is not None and (
+        not math.isfinite(args.temperature) or not 0 <= args.temperature <= 2
+    ):
+        parser.error("--temperature must be between 0 and 2")
 
     console = Console(force_terminal=True)
 
@@ -417,6 +439,8 @@ def main() -> None:
     )
     app_state.session_config.model = config.providers.get_active_model()
     app_state.session_config.thinking_budget = config.thinking_budget
+    app_state.session_config.max_tokens = config.max_tokens
+    app_state.session_config.temperature = config.temperature
 
     from openlaoke.core.harness_modes import get_mode, is_valid_mode
 
@@ -452,6 +476,10 @@ def main() -> None:
 
     if args.max_tokens:
         config.max_tokens = args.max_tokens
+        app_state.session_config.max_tokens = args.max_tokens
+    if args.temperature is not None:
+        config.temperature = args.temperature
+        app_state.session_config.temperature = args.temperature
     if args.thinking_budget:
         config.thinking_budget = args.thinking_budget
     if args.permission:

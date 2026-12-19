@@ -195,18 +195,41 @@ async def test_probe_local_providers_caches_results(monkeypatch) -> None:
 
 def test_is_configured_remote_requires_real_key() -> None:
     assert ProviderConfig(provider_type=ProviderType.OPENAI).is_configured() is False
-    assert ProviderConfig(provider_type=ProviderType.OPENAI, api_key="none").is_configured() is False
+    assert (
+        ProviderConfig(provider_type=ProviderType.OPENAI, api_key="none").is_configured() is False
+    )
     assert ProviderConfig(provider_type=ProviderType.OPENAI, api_key="sk-1").is_configured() is True
 
 
-def test_is_configured_opencode_needs_no_key() -> None:
+def test_is_configured_opencode_requires_key(monkeypatch) -> None:
+    monkeypatch.delenv("OPENCODE_API_KEY", raising=False)
+    assert ProviderConfig(provider_type=ProviderType.OPENCODE).is_configured() is False
+    assert (
+        ProviderConfig(provider_type=ProviderType.OPENCODE, api_key="oc-key").is_configured()
+        is True
+    )
+    monkeypatch.setenv("OPENCODE_API_KEY", "oc-env")
     assert ProviderConfig(provider_type=ProviderType.OPENCODE).is_configured() is True
+
+
+def test_opencode_urls_use_console_endpoints() -> None:
+    assert mod.get_opencode_base_url("https://opencode.ai/zen/v1") == (
+        "https://opencode.ai/inference/openai/v1"
+    )
+    assert mod.get_opencode_models_url("https://opencode.ai/inference/openai/v1") == (
+        "https://opencode.ai/inference/v1/models"
+    )
+    assert mod.get_opencode_models_url("https://gateway.example/v1") == (
+        "https://gateway.example/v1/models"
+    )
 
 
 def test_is_configured_local_uses_cached_reachability(monkeypatch) -> None:
     provider = ProviderConfig(provider_type=ProviderType.OLLAMA, is_local=True)
     calls: list[str] = []
-    monkeypatch.setattr(mod, "_check_local_server", lambda url, timeout=0.75: calls.append(url) or False)
+    monkeypatch.setattr(
+        mod, "_check_local_server", lambda url, timeout=0.75: calls.append(url) or False
+    )
     assert provider.is_configured() is False
     assert len(calls) == 1
     # Second call served from the cache.
@@ -223,6 +246,8 @@ def test_is_ready_is_cheap_and_honours_enabled() -> None:
     assert ProviderConfig(provider_type=ProviderType.OPENAI, api_key="sk").is_ready() is True
     assert ProviderConfig(provider_type=ProviderType.OPENAI, api_key="").is_ready() is False
     assert ProviderConfig(provider_type=ProviderType.OPENAI, api_key="none").is_ready() is False
+    assert ProviderConfig(provider_type=ProviderType.OPENCODE).is_ready() is False
+    assert ProviderConfig(provider_type=ProviderType.OPENCODE, api_key="oc-key").is_ready() is True
 
 
 def test_is_ready_serves_cached_reachability_for_local(monkeypatch) -> None:
@@ -235,8 +260,16 @@ def test_is_ready_serves_cached_reachability_for_local(monkeypatch) -> None:
 
 
 def test_get_default_model_prefers_explicit_and_falls_back_to_first() -> None:
-    assert ProviderConfig(provider_type=ProviderType.OPENAI, default_model="a", models=["b"]).get_default_model() == "a"
-    assert ProviderConfig(provider_type=ProviderType.OPENAI, models=["b", "c"]).get_default_model() == "b"
+    assert (
+        ProviderConfig(
+            provider_type=ProviderType.OPENAI, default_model="a", models=["b"]
+        ).get_default_model()
+        == "a"
+    )
+    assert (
+        ProviderConfig(provider_type=ProviderType.OPENAI, models=["b", "c"]).get_default_model()
+        == "b"
+    )
     assert ProviderConfig(provider_type=ProviderType.OPENAI).get_default_model() == ""
 
 
@@ -298,11 +331,13 @@ def test_is_configured_follows_active_provider(monkeypatch) -> None:
     assert config.is_configured() is False
 
 
-def test_has_provider_selected_rules() -> None:
+def test_has_provider_selected_rules(monkeypatch) -> None:
     config = build_config()
     assert config.has_provider_selected() is True  # local
     config.active_provider = "opencode"
-    assert config.has_provider_selected() is True  # no key needed
+    assert config.has_provider_selected() is False
+    monkeypatch.setenv("OPENCODE_API_KEY", "oc-env")
+    assert config.has_provider_selected() is True
     config.active_provider = "deepseek"
     assert config.has_provider_selected() is True  # real key
     config.active_provider = "bare"

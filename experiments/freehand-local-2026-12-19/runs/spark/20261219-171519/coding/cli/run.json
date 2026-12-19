@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-12-19T17:15:47.416287+08:00",
+  "model": "Spark X2.6 1.7B Q4_K_M",
+  "model_key": "spark",
+  "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+  "harness": "OpenLaoKe",
+  "autonomy_profile": "freehand",
+  "permission_mode": "auto",
+  "seed": 42,
+  "category": "coding",
+  "task": "cli",
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 26.7,
+  "passed": false,
+  "verified": false,
+  "verifier_detail": "|",
+  "artifacts": [
+    {
+      "path": "wc_cli.py",
+      "sha256": "9c744fae64ff1b88f74fcb42be1479dfb61f192e43b3241cdf125eb8de5644b9",
+      "size_bytes": 530
+    }
+  ],
+  "stdout_tail": "I'll write the wc_cli.py script.                                                \nCreated wc_cli.py. Verifying it works as required:                              \nThe output was empty — let me                                                   \ndebug.<tool_call>Bash<arg_key>command</arg_key><arg_value>printf 'alpha beta    \ngamma' | python3 wc_cli.py --sep '|' --upper; echo                              \n\"---exit:$?\"</arg_value><arg_key>intent</arg_key><arg_value>debug               \nwc_cli.py</arg_value></tool_call>                                               \n\n--- Session cost: $0.0000 ---\n",
+  "stderr_tail": "",
+  "work_dir": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/spark/20261219-171519/coding/cli/work"
+}

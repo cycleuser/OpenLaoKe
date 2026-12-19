@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "created_at": 1797672092.226047,
+  "session_id": "session_1797672092",
+  "cwd": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/spark/20261219-172130/daily/meeting/work",
+  "model": "spark-2.6-1.7b-q4",
+  "session_config": {
+    "model": "spark-2.6-1.7b-q4",
+    "max_tokens": 8192,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "thinking_budget": 0,
+    "reasoning_effort": "low"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "timestamp": 1797672092.226047,
+      "type": "user",
+      "content": "\u8bfb meeting.txt\uff0c\u628a\u6bcf\u4e2a\u4eba\u627f\u8bfa\u7684\u4e8b\u60c5\u6574\u7406\u6210 actions.md\uff0c\u6bcf\u6761\u4e00\u884c\uff0c\u683c\u5f0f `- [ ] \u8d1f\u8d23\u4eba\uff1a\u4e8b\u9879`\u3002\u53ea\u5199\u771f\u6b63\u7684\u5f85\u529e\uff0c\u4e0d\u8981\u590d\u8ff0\u5bd2\u6684\u3002",
+      "images": []
+    }
+  ],
+  "tasks": {},
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_creation_tokens": 0
+  },
+  "cost_info": {
+    "input_cost": 0.0,
+    "output_cost": 0.0,
+    "cache_read_cost": 0.0,
+    "cache_creation_cost": 0.0
+  },
+  "insomnia_mode": false,
+  "insomnia_task_queue": [],
+  "insomnia_max_iterations": 1000,
+  "insomnia_max_retries": 8,
+  "insomnia_max_cost": 10.0,
+  "insomnia_artifact_hours": 3.0,
+  "insomnia_auto_accept": true,
+  "insomnia_log_path": null,
+  "guard_state": {},
+  "compact_state": {},
+  "todo": {},
+  "risk_events": [],
+  "edit_stats": {},
+  "tool_call_counts": {}
+}

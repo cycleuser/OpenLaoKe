@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 
 from rich.console import Console
@@ -192,8 +193,6 @@ def _get_provider_status(provider: ProviderConfig) -> str:
     """Get human-readable status for a provider's API key configuration."""
     if provider.is_local:
         return "[green]✓ local[/green]"
-    if provider.provider_type == ProviderType.OPENCODE:
-        return "[green]✓ FREE (no key needed)[/green]"
     if provider.api_key:
         return "[green]✓ stored[/green]"
 
@@ -549,19 +548,18 @@ def _configure_provider(config: MultiProviderConfig, key: str) -> MultiProviderC
         provider.default_model = _select_model_from_list(provider.models, provider.default_model)
 
     elif provider.provider_type == ProviderType.OPENCODE:
-        console.print("[green]✓ No API key required - completely free![/green]")
-        console.print("\n[bold]Available free models:[/bold]")
-        for i, model in enumerate(provider.models, 1):
-            marker = " [cyan](default)[/cyan]" if model == provider.default_model else ""
-            console.print(f"  [{i}] {model}{marker}")
+        if not provider.api_key:
+            provider.api_key = os.environ.get("OPENCODE_API_KEY", "")
+        if not provider.api_key:
+            provider.api_key = Prompt.ask("Enter OpenCode Console API Key", password=True)
+        console.print("[dim]Loading available OpenCode chat models...[/dim]")
+        from openlaoke.core.model_discovery import discover_model_details
 
-        choices = [str(i) for i in range(1, len(provider.models) + 1)]
-        selection = Prompt.ask(
-            "\nSelect model",
-            choices=choices,
-            default="1",
-        )
-        provider.default_model = provider.models[int(selection) - 1]
+        models, labels = asyncio.run(discover_model_details(provider, use_catalog=False))
+        if models:
+            provider.models = models
+            provider.model_labels = labels
+        provider.default_model = _select_model_from_list(provider.models, provider.default_model)
         provider.enabled = True
         config.providers[key] = provider
 

@@ -1,0 +1,94 @@
+{
+  "metadata": {
+    "started": "2026-12-19T17:11:26.764108+08:00",
+    "run_id": "20261219-171125",
+    "model": "Spark X2.6 1.7B Q4_K_M",
+    "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+    "runner_sha256": "0074b464c0bd3c64b29e27a64533c2df019f6d6a69e2adbfff63bb8877e44be1",
+    "benchmark_source_sha256": {
+      "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+      "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+      "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+    },
+    "model_server": "llama.cpp 1.1.1",
+    "openlaoke_version": "0.1.52",
+    "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+    "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+    "seed": 42,
+    "autonomy_profile": "freehand",
+    "permission_mode": "auto",
+    "context_window": 16384,
+    "timeout_seconds": 180,
+    "task_total": 5,
+    "task_filter": [
+      "download",
+      "fix_tests",
+      "merge",
+      "refactor",
+      "spec_impl"
+    ]
+  },
+  "passed": 2,
+  "total": 5,
+  "pass_rate": 0.4,
+  "by_category": {
+    "coding": {
+      "passed": 2,
+      "total": 5,
+      "pass_rate": 0.4
+    },
+    "daily": {
+      "passed": 0,
+      "total": 0,
+      "pass_rate": 0
+    }
+  },
+  "timed_out": 0,
+  "results": [
+    {
+      "category": "coding",
+      "task": "merge",
+      "passed": false,
+      "verified": false,
+      "timed_out": false,
+      "seconds": 39.6,
+      "verifier_detail": "[5, 3, 1, 4, 2]"
+    },
+    {
+      "category": "coding",
+      "task": "download",
+      "passed": true,
+      "verified": true,
+      "timed_out": false,
+      "seconds": 9.3,
+      "verifier_detail": "ns-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>"
+    },
+    {
+      "category": "coding",
+      "task": "fix_tests",
+      "passed": false,
+      "verified": false,
+      "timed_out": false,
+      "seconds": 44.0,
+      "verifier_detail": " 10) == 5\n>       assert clamp(-3, 1, 10) == 1\nE       assert 10 == 1\nE        +  where 10 = clamp(-3, 1, 10)\n\ntest_calc.py:14: AssertionError\n=========================== short test summary info ============================\nFAILED test_calc.py::test_clamp - assert 10 == 1\n1 failed, 2 passed in 0.11s"
+    },
+    {
+      "category": "coding",
+      "task": "spec_impl",
+      "passed": true,
+      "verified": true,
+      "timed_out": false,
+      "seconds": 65.9,
+      "verifier_detail": "'Hello, World!' -> 'hello-world'\n'  Multiple   Spaces  ' -> 'multiple-spaces'\n'A--B__C' -> 'a-b-c'\n'!!!' -> ''\n'Model 1.7B Q4' -> 'model-1-7b-q4'\nall slug cases ok"
+    },
+    {
+      "category": "coding",
+      "task": "refactor",
+      "passed": false,
+      "verified": false,
+      "timed_out": false,
+      "seconds": 50.9,
+      "verifier_detail": "stdout='' api=\"reehand-local-2026-12-19/runs/spark/20261219-171125/coding/refactor/work/lib/__init__.py' if it has the same name as a library you intended to import)\""
+    }
+  ]
+}

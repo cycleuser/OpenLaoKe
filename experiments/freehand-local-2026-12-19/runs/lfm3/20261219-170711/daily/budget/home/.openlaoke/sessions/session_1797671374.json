@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "created_at": 1797671374.545484,
+  "session_id": "session_1797671374",
+  "cwd": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/lfm3/20261219-170711/daily/budget/work",
+  "model": "lfm3-1.7b-q4",
+  "session_config": {
+    "model": "lfm3-1.7b-q4",
+    "max_tokens": 8192,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "thinking_budget": 0,
+    "reasoning_effort": "low"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "timestamp": 1797671374.545484,
+      "type": "user",
+      "content": "receipts.csv \u662f\u9010\u7b14\u652f\u51fa\uff08category,item,amount\uff09\u3002\u8bf7\u7528 openpyxl \u751f\u6210 budget.xlsx\uff1a\u7b2c\u4e00\u5217\u7c7b\u522b\u3001\u7b2c\u4e8c\u5217\u8be5\u7c7b\u5408\u8ba1\u91d1\u989d\uff0c\u6700\u540e\u4e00\u884c\u662f `\u603b\u8ba1` \u548c\u603b\u91d1\u989d\u3002",
+      "images": []
+    }
+  ],
+  "tasks": {},
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_creation_tokens": 0
+  },
+  "cost_info": {
+    "input_cost": 0.0,
+    "output_cost": 0.0,
+    "cache_read_cost": 0.0,
+    "cache_creation_cost": 0.0
+  },
+  "insomnia_mode": false,
+  "insomnia_task_queue": [],
+  "insomnia_max_iterations": 1000,
+  "insomnia_max_retries": 8,
+  "insomnia_max_cost": 10.0,
+  "insomnia_artifact_hours": 3.0,
+  "insomnia_auto_accept": true,
+  "insomnia_log_path": null,
+  "guard_state": {},
+  "compact_state": {},
+  "todo": {},
+  "risk_events": [],
+  "edit_stats": {},
+  "tool_call_counts": {}
+}

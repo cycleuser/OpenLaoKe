@@ -1257,6 +1257,8 @@ class REPL:
                     messages=messages,
                     tools=tools,
                     model=self.app_state.session_config.model,
+                    max_tokens=self.app_state.session_config.max_tokens,
+                    temperature=self.app_state.session_config.temperature,
                     thinking_budget=self.app_state.session_config.thinking_budget,
                     reasoning_effort=self.app_state.session_config.reasoning_effort,
                 ):

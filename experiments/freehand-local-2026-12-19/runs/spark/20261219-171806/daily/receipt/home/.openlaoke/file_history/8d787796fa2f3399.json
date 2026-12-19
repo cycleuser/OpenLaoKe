@@ -1,0 +1,13 @@
+{
+  "path": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/spark/20261219-171806/daily/receipt/work/receipt.json",
+  "snapshots": [
+    {
+      "path": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/spark/20261219-171806/daily/receipt/work/receipt.json",
+      "content": "",
+      "timestamp": 1797672066.58136,
+      "checksum": "e3b0c44298fc1c14",
+      "version": 1,
+      "message_id": "session_1797672054"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "metadata": {
+    "started": "2026-12-19T18:05:10.723368+08:00",
+    "experiment_kind": "local-harness-mode-and-budget-comparison",
+    "run_id": "20261219-180509",
+    "model": "LFM3 1.7B Q4_K_M",
+    "model_sha256": "5ba1edf4bc3571bf0a093335eb5adef0685a7a4196404a3f5e425af3545857bf",
+    "runner_sha256": "e9fb5af74a4803656fe9adaa05241945f4f8c1f42a6d728b52aab16004f55e42",
+    "benchmark_source_sha256": {
+      "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+      "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+      "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+    },
+    "model_server": "llama.cpp 1.1.1",
+    "openlaoke_version": "0.1.52",
+    "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+    "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+    "seed": 42,
+    "harness_mode": "deep",
+    "autonomy_profile": "freehand",
+    "autonomy_level": 90,
+    "budget_profile": "standard",
+    "permission_mode": "auto",
+    "context_window": 16384,
+    "timeout_seconds": 180,
+    "request_timeout_seconds": 300,
+    "server_start_timeout": 120,
+    "max_steps": 25,
+    "max_tokens": 2048,
+    "temperature": 1.0,
+    "reasoning": "off",
+    "self_evaluation_enabled": false,
+    "task_total": 1,
+    "task_filter": [
+      "fix_tests"
+    ]
+  },
+  "passed": 0,
+  "total": 1,
+  "pass_rate": 0.0,
+  "by_category": {
+    "coding": {
+      "passed": 0,
+      "total": 1,
+      "pass_rate": 0.0
+    },
+    "daily": {
+      "passed": 0,
+      "total": 0,
+      "pass_rate": 0
+    }
+  },
+  "timed_out": 0,
+  "results": [
+    {
+      "category": "coding",
+      "task": "fix_tests",
+      "passed": false,
+      "verified": false,
+      "timed_out": false,
+      "seconds": 83.8,
+      "verifier_detail": "e 10 = clamp(-3, 1, 10)\n\ntest_calc.py:14: AssertionError\n=========================== short test summary info ============================\nFAILED test_calc.py::test_add - assert -1 == 5\nFAILED test_calc.py::test_mean - assert 3.0 == 4\nFAILED test_calc.py::test_clamp - assert 10 == 1\n3 failed in 0.16s",
+      "self_evaluation": {
+        "enabled": false
+      }
+    }
+  ]
+}

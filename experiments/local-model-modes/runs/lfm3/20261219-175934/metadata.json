@@ -1,0 +1,36 @@
+{
+  "started": "2026-12-19T17:59:36.481821+08:00",
+  "experiment_kind": "local-harness-mode-and-budget-comparison",
+  "run_id": "20261219-175934",
+  "model": "LFM3 1.7B Q4_K_M",
+  "model_sha256": "5ba1edf4bc3571bf0a093335eb5adef0685a7a4196404a3f5e425af3545857bf",
+  "runner_sha256": "8e8f3fae9a3c194aa6c6211a3006c1fddda0f08c35f3f495f13fd8713695e430",
+  "benchmark_source_sha256": {
+    "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+    "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+    "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+  },
+  "model_server": "llama.cpp 1.1.1",
+  "openlaoke_version": "0.1.52",
+  "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+  "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+  "seed": 42,
+  "harness_mode": "balanced",
+  "autonomy_profile": "adaptive",
+  "autonomy_level": 90,
+  "budget_profile": "quick",
+  "permission_mode": "auto",
+  "context_window": 8192,
+  "timeout_seconds": 90,
+  "request_timeout_seconds": 60,
+  "server_start_timeout": 120,
+  "max_steps": 12,
+  "max_tokens": 1024,
+  "temperature": 1.0,
+  "reasoning": "off",
+  "self_evaluation_enabled": true,
+  "task_total": 1,
+  "task_filter": [
+    "merge"
+  ]
+}

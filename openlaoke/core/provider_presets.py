@@ -111,13 +111,13 @@ PRESETS: tuple[ProviderPreset, ...] = (
     ),
     ProviderPreset(
         key="opencode",
-        label="OpenCode Zen",
+        label="OpenCode",
         provider_type=ProviderType.OPENCODE,
-        base_url="https://opencode.ai/zen/v1",
+        base_url="https://opencode.ai/inference/openai/v1",
         models=("big-pickle",),
         default_model="big-pickle",
         env_var="OPENCODE_API_KEY",
-        hint="Free tier may work without a key.",
+        hint="Use an OpenCode Console API key or Go subscription for external clients.",
     ),
 )
 

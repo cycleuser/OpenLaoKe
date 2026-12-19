@@ -1,0 +1,84 @@
+{
+  "version": 2,
+  "created_at": 1797671931.466134,
+  "session_id": "session_1797671931",
+  "cwd": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/spark/20261219-171806/coding/async/work",
+  "model": "spark-2.6-1.7b-q4",
+  "session_config": {
+    "model": "spark-2.6-1.7b-q4",
+    "max_tokens": 8192,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "thinking_budget": 0,
+    "reasoning_effort": "low"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "timestamp": 1797671931.466134,
+      "type": "user",
+      "content": "Write fast.py that runs five jobs of `time.sleep(1)` concurrently with a thread pool or asyncio, prints `done 5` at the end, and finishes in well under 3 seconds.",
+      "images": []
+    }
+  ],
+  "tasks": {
+    "b_f225d110": {
+      "id": "b_f225d110",
+      "type": "local_bash",
+      "status": "completed",
+      "description": "python fast.py",
+      "tool_use_id": "2Y1lsB2hxeTYW4DH0xbA30jgymkpTKCA",
+      "start_time": 1797671945.286504,
+      "end_time": 1797671946.420803,
+      "total_paused_ms": 0.0,
+      "output_file": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/spark/20261219-171806/coding/async/home/.openlaoke/task_outputs/b_f225d110.log",
+      "output_offset": 35,
+      "notified": false,
+      "exit_code": 0,
+      "slug": "",
+      "verification_status": "unverified",
+      "provenance_file": ""
+    }
+  },
+  "token_usage": {
+    "input_tokens": 9981,
+    "output_tokens": 318,
+    "cache_read_tokens": 9078,
+    "cache_creation_tokens": 0
+  },
+  "cost_info": {
+    "input_cost": 0.0,
+    "output_cost": 0.0,
+    "cache_read_cost": 0.0,
+    "cache_creation_cost": 0.0
+  },
+  "insomnia_mode": false,
+  "insomnia_task_queue": [],
+  "insomnia_max_iterations": 1000,
+  "insomnia_max_retries": 8,
+  "insomnia_max_cost": 10.0,
+  "insomnia_artifact_hours": 3.0,
+  "insomnia_auto_accept": true,
+  "insomnia_log_path": null,
+  "guard_state": {},
+  "compact_state": {
+    "model_window": 8192
+  },
+  "todo": {},
+  "risk_events": [],
+  "edit_stats": {
+    "files_created": 1,
+    "files_modified": 0,
+    "lines_added": 18,
+    "lines_removed": 0,
+    "per_file": {
+      "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/spark/20261219-171806/coding/async/work/fast.py": {
+        "added": 18,
+        "removed": 0,
+        "writes": 1,
+        "created": 1
+      }
+    }
+  },
+  "tool_call_counts": {}
+}

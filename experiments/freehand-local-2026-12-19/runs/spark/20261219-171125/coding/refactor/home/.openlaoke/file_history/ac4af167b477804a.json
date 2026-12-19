@@ -1,0 +1,13 @@
+{
+  "path": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/spark/20261219-171125/coding/refactor/work/app.py",
+  "snapshots": [
+    {
+      "path": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/spark/20261219-171125/coding/refactor/work/app.py",
+      "content": "\"\"\"Tiny report tool kept in one file.\"\"\"\n\n\ndef load_rows():\n    return [(\"north\", 10), (\"south\", 6), (\"north\", 4)]\n\n\ndef total(rows):\n    return sum(amount for _region, amount in rows)\n\n\ndef by_region(rows):\n    result = {}\n    for region, amount in rows:\n        result[region] = result.get(region, 0) + amount\n    return result\n\n\ndef render():\n    rows = load_rows()\n    parts = [f\"total: {total(rows)}\"]\n    for region in sorted(by_region(rows)):\n        parts.append(f\"{region}: {by_region(rows)[region]}\")\n    return \"\\n\".join(parts)\n\n\nif __name__ == \"__main__\":\n    print(render())\n",
+      "timestamp": 1797671677.47743,
+      "checksum": "1eae72b1bbd8d685",
+      "version": 1,
+      "message_id": "session_1797671648"
+    }
+  ]
+}

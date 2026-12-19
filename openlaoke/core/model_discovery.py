@@ -12,6 +12,7 @@ unreachable.
 from __future__ import annotations
 
 import json
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -19,7 +20,12 @@ from urllib.parse import urlparse
 
 import httpx
 
-from openlaoke.types.providers import ProviderConfig, ProviderType
+from openlaoke.types.providers import (
+    ProviderConfig,
+    ProviderType,
+    get_opencode_base_url,
+    get_opencode_models_url,
+)
 
 _TIMEOUT = 10.0
 _CATALOG_URL = "https://models.dev/api.json"
@@ -54,8 +60,11 @@ _MODELS_DEV_ID = {
 
 
 def _auth_headers(provider: ProviderConfig) -> dict[str, str]:
-    if provider.api_key:
-        return {"Authorization": f"Bearer {provider.api_key}"}
+    api_key = provider.api_key
+    if provider.provider_type == ProviderType.OPENCODE:
+        api_key = api_key or os.environ.get("OPENCODE_API_KEY", "")
+    if api_key:
+        return {"Authorization": f"Bearer {api_key}"}
     return {}
 
 
@@ -65,8 +74,13 @@ async def _get_models_endpoint_details(
     if not base_url:
         return [], {}
     try:
+        if provider.provider_type == ProviderType.OPENCODE:
+            base_url = get_opencode_base_url(base_url)
+            models_url = get_opencode_models_url(base_url)
+        else:
+            models_url = f"{base_url}/models"
         async with httpx.AsyncClient(timeout=timeout) as client:
-            resp = await client.get(f"{base_url}/models", headers=_auth_headers(provider))
+            resp = await client.get(models_url, headers=_auth_headers(provider))
     except Exception:
         return [], {}
     if resp.status_code >= 400:
@@ -80,6 +94,8 @@ async def _get_models_endpoint_details(
     labels: dict[str, str] = {}
     for item in items or []:
         if not isinstance(item, dict):
+            continue
+        if provider.provider_type == ProviderType.OPENCODE and item.get("type") != "chat":
             continue
         model_id = item.get("id") or item.get("name")
         if not model_id:
@@ -160,12 +176,18 @@ async def discover_model_details(
     provider: ProviderConfig, *, timeout: float = _TIMEOUT, use_catalog: bool = True
 ) -> tuple[list[str], dict[str, str]]:
     """Return model ids and display names, preferring the live endpoint."""
-    base_url = (provider.base_url or "").rstrip("/")
+    base_url = (
+        get_opencode_base_url(provider.base_url)
+        if provider.provider_type == ProviderType.OPENCODE
+        else (provider.base_url or "").rstrip("/")
+    )
     live, labels = await _get_models_endpoint_details(base_url, provider, timeout)
     if not live and provider.is_local:
         live = await _get_ollama_tags(base_url)
     if live:
         return list(dict.fromkeys(live)), labels
+    if provider.provider_type == ProviderType.OPENCODE:
+        return [], labels
     if not use_catalog:
         return [], labels
     catalog = await _catalog_models(provider)

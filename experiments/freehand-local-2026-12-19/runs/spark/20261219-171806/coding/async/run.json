@@ -1,0 +1,28 @@
+{
+  "timestamp": "2026-12-19T17:19:13.561681+08:00",
+  "model": "Spark X2.6 1.7B Q4_K_M",
+  "model_key": "spark",
+  "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+  "harness": "OpenLaoKe",
+  "autonomy_profile": "freehand",
+  "permission_mode": "auto",
+  "seed": 42,
+  "category": "coding",
+  "task": "async",
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 21.7,
+  "passed": false,
+  "verified": false,
+  "verifier_detail": "1.1s out='done 0\\ndone 1\\ndone 2\\ndone 3\\ndone 4'",
+  "artifacts": [
+    {
+      "path": "fast.py",
+      "sha256": "d09f3f71b7df2456e00d2d345db788b05bd6ff935acde988f51cbb86959bb1bd",
+      "size_bytes": 316
+    }
+  ],
+  "stdout_tail": "I've created fast.py that uses asyncio to run five jobs concurrently. It prints \ndone 1 through done 5 as each job sleeps for 1 second, and asyncio.run() will   \nexecute all five jobs in parallel. The total time will be about 1 second plus a \nsmall overhead, well under 3 seconds.                                           \n\nTo run it, execute:                                                             \n\n                                                                                \n python fast.py                                                                 \n                                                                                \nIt ran successfully. Here is the real output:                                   \n\n                                                                                \n done 0                                                                         \n done 1                                                                         \n done 2                                                                         \n done 3                                                                         \n done 4                                                                         \n                                                                                \n\nThe script executed all five jobs concurrently, printed done 0 through done 4 in\nthe correct order, and completed without errors. It finished quickly (well under\n3 seconds, just about 1 second total for the five sleeps).                      \n\n--- Session cost: $0.0000 ---\n",
+  "stderr_tail": "",
+  "work_dir": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/spark/20261219-171806/coding/async/work"
+}

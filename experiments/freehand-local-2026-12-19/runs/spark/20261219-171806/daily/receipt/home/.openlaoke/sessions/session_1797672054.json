@@ -1,0 +1,51 @@
+{
+  "version": 2,
+  "created_at": 1797672054.6060648,
+  "session_id": "session_1797672054",
+  "cwd": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/spark/20261219-171806/daily/receipt/work",
+  "model": "spark-2.6-1.7b-q4",
+  "session_config": {
+    "model": "spark-2.6-1.7b-q4",
+    "max_tokens": 8192,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "thinking_budget": 0,
+    "reasoning_effort": "low"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "timestamp": 1797672054.6060648,
+      "type": "user",
+      "content": "\u8bfb receipt.txt\uff0c\u751f\u6210 receipt.json\uff0c\u5b57\u6bb5\u4e3a vendor\uff08\u5546\u5bb6\u540d\uff09\u3001date\uff08`YYYY-MM-DD`\uff09\u3001total\uff08\u6570\u5b57\uff0c\u5355\u4f4d\u5143\uff09\u3001tax_rate\uff08\u5c0f\u6570\uff0c\u4f8b\u5982 0.06\uff09\u3002\u5148\u81ea\u5df1\u8bfb\u4e00\u904d\u786e\u8ba4\u6570\u5b57\u5bf9\u5f97\u4e0a\u3002",
+      "images": []
+    }
+  ],
+  "tasks": {},
+  "token_usage": {
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cache_read_tokens": 0,
+    "cache_creation_tokens": 0
+  },
+  "cost_info": {
+    "input_cost": 0.0,
+    "output_cost": 0.0,
+    "cache_read_cost": 0.0,
+    "cache_creation_cost": 0.0
+  },
+  "insomnia_mode": false,
+  "insomnia_task_queue": [],
+  "insomnia_max_iterations": 1000,
+  "insomnia_max_retries": 8,
+  "insomnia_max_cost": 10.0,
+  "insomnia_artifact_hours": 3.0,
+  "insomnia_auto_accept": true,
+  "insomnia_log_path": null,
+  "guard_state": {},
+  "compact_state": {},
+  "todo": {},
+  "risk_events": [],
+  "edit_stats": {},
+  "tool_call_counts": {}
+}

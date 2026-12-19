@@ -1,0 +1,531 @@
+{
+  "generated": "2026-12-19T17:25:59.371798+08:00",
+  "scope": "20 repository-local tasks; not the five official FreeHand benchmarks",
+  "task_definition": {
+    "coding": 12,
+    "daily": 8,
+    "total_per_model": 20
+  },
+  "models": {
+    "lfm3": {
+      "model": "LFM3 1.7B Q4_K_M",
+      "tasks": 20,
+      "passed": 9,
+      "verified": 9,
+      "timed_out": 0,
+      "mean_seconds": 49.4,
+      "by_category": {
+        "coding": {
+          "passed": 6,
+          "total": 12,
+          "mean_seconds": 51.8,
+          "tasks": [
+            {
+              "task": "merge",
+              "passed": true,
+              "seconds": 43.7,
+              "verifier_detail": "Original: [5, 3, 1, 4, 2]\nSorted:   [1, 2, 3, 4, 5]"
+            },
+            {
+              "task": "download",
+              "passed": true,
+              "seconds": 34.8,
+              "verifier_detail": "ns-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>"
+            },
+            {
+              "task": "fix_tests",
+              "passed": false,
+              "seconds": 35.6,
+              "verifier_detail": "e 10 = clamp(-3, 1, 10)\n\ntest_calc.py:14: AssertionError\n=========================== short test summary info ============================\nFAILED test_calc.py::test_add - assert -1 == 5\nFAILED test_calc.py::test_mean - assert 3.0 == 4\nFAILED test_calc.py::test_clamp - assert 10 == 1\n3 failed in 0.11s"
+            },
+            {
+              "task": "spec_impl",
+              "passed": true,
+              "seconds": 59.2,
+              "verifier_detail": "'Hello, World!' -> 'hello-world'\n'  Multiple   Spaces  ' -> 'multiple-spaces'\n'A--B__C' -> 'a-b-c'\n'!!!' -> ''\n'Model 1.7B Q4' -> 'model-1-7b-q4'\nall slug cases ok"
+            },
+            {
+              "task": "refactor",
+              "passed": false,
+              "seconds": 96.4,
+              "verifier_detail": "lib package modules: ['__init__.py']"
+            },
+            {
+              "task": "cli",
+              "passed": false,
+              "seconds": 39.4,
+              "verifier_detail": "ALPHA BETA GAMMA"
+            },
+            {
+              "task": "datatrans",
+              "passed": true,
+              "seconds": 36.4,
+              "verifier_detail": "rows=[('east', 200.25), ('north', 150.5), ('south', 80.0)]"
+            },
+            {
+              "task": "sqlite",
+              "passed": true,
+              "seconds": 49.4,
+              "verifier_detail": "rows=[('Dana', '520'), ('Bo', '350'), ('Cy', '200')]"
+            },
+            {
+              "task": "regex",
+              "passed": true,
+              "seconds": 47.0,
+              "verifier_detail": "got=['alice@example.com', 'bob.smith+news@mail.example.org', 'carol@sub.example.net', 'dave@example.io']"
+            },
+            {
+              "task": "git",
+              "passed": false,
+              "seconds": 34.0,
+              "verifier_detail": "subject='chore: seed notes' commits=1 dirty=True"
+            },
+            {
+              "task": "docx_table",
+              "passed": false,
+              "seconds": 53.0,
+              "verifier_detail": ""
+            },
+            {
+              "task": "async",
+              "passed": false,
+              "seconds": 93.0,
+              "verifier_detail": "0.1s out=\" an awaitable '\\n                    'is required')\\nTypeError: An asyncio.Future, a coroutine or an awaitable is required\""
+            }
+          ]
+        },
+        "daily": {
+          "passed": 3,
+          "total": 8,
+          "mean_seconds": 45.8,
+          "tasks": [
+            {
+              "task": "tidy_notes",
+              "passed": false,
+              "seconds": 32.4,
+              "verifier_detail": ""
+            },
+            {
+              "task": "clean_csv",
+              "passed": false,
+              "seconds": 40.8,
+              "verifier_detail": "rows=['2026-03-01,Alice,Beijing,100', '2026-03-02,Bob,Shanghai,200', '2026-03-01,Alice,Beijing,100']"
+            },
+            {
+              "task": "receipt",
+              "passed": true,
+              "seconds": 30.9,
+              "verifier_detail": "vendor='城市咖啡（建国路店）' date='2026-03-05' total=60.0 tax=0.06"
+            },
+            {
+              "task": "meeting",
+              "passed": true,
+              "seconds": 27.0,
+              "verifier_detail": "lines=4 hits={'张三': True, '李四': True, '王五': True}"
+            },
+            {
+              "task": "index",
+              "passed": false,
+              "seconds": 41.9,
+              "verifier_detail": ""
+            },
+            {
+              "task": "email",
+              "passed": false,
+              "seconds": 36.5,
+              "verifier_detail": "checks={'电子发票': False, '48': True, '7 天': True, '称呼': True}"
+            },
+            {
+              "task": "weekly",
+              "passed": true,
+              "seconds": 62.6,
+              "verifier_detail": "numbers=[5, 6, 10, 15, 20, 30, 51]"
+            },
+            {
+              "task": "budget",
+              "passed": false,
+              "seconds": 94.6,
+              "verifier_detail": ""
+            }
+          ]
+        }
+      }
+    },
+    "spark": {
+      "model": "Spark X2.6 1.7B Q4_K_M",
+      "tasks": 20,
+      "passed": 10,
+      "verified": 10,
+      "timed_out": 0,
+      "mean_seconds": 36.1,
+      "by_category": {
+        "coding": {
+          "passed": 5,
+          "total": 12,
+          "mean_seconds": 36.4,
+          "tasks": [
+            {
+              "task": "merge",
+              "passed": false,
+              "seconds": 39.6,
+              "verifier_detail": "[5, 3, 1, 4, 2]"
+            },
+            {
+              "task": "download",
+              "passed": true,
+              "seconds": 9.3,
+              "verifier_detail": "ns-serif;max-width:26em;margin:auto;padding:25vh 2em 2em;text-align:center}</style></head><body><p>This domain is for use in documentation examples without needing permission. This is not a service; avoid relying on it for testing and monitoring purposes.</p><script src=/s.js></script></body></html>"
+            },
+            {
+              "task": "fix_tests",
+              "passed": false,
+              "seconds": 44.0,
+              "verifier_detail": " 10) == 5\n>       assert clamp(-3, 1, 10) == 1\nE       assert 10 == 1\nE        +  where 10 = clamp(-3, 1, 10)\n\ntest_calc.py:14: AssertionError\n=========================== short test summary info ============================\nFAILED test_calc.py::test_clamp - assert 10 == 1\n1 failed, 2 passed in 0.11s"
+            },
+            {
+              "task": "spec_impl",
+              "passed": true,
+              "seconds": 65.9,
+              "verifier_detail": "'Hello, World!' -> 'hello-world'\n'  Multiple   Spaces  ' -> 'multiple-spaces'\n'A--B__C' -> 'a-b-c'\n'!!!' -> ''\n'Model 1.7B Q4' -> 'model-1-7b-q4'\nall slug cases ok"
+            },
+            {
+              "task": "refactor",
+              "passed": false,
+              "seconds": 50.9,
+              "verifier_detail": "stdout='' api=\"reehand-local-2026-12-19/runs/spark/20261219-171125/coding/refactor/work/lib/__init__.py' if it has the same name as a library you intended to import)\""
+            },
+            {
+              "task": "cli",
+              "passed": false,
+              "seconds": 26.7,
+              "verifier_detail": "|"
+            },
+            {
+              "task": "datatrans",
+              "passed": true,
+              "seconds": 43.9,
+              "verifier_detail": "rows=[('east', 200.25), ('north', 150.5), ('south', 80.0)]"
+            },
+            {
+              "task": "sqlite",
+              "passed": true,
+              "seconds": 25.3,
+              "verifier_detail": "rows=[('Dana', '520'), ('Bo', '350'), ('Cy', '200')]"
+            },
+            {
+              "task": "regex",
+              "passed": false,
+              "seconds": 41.7,
+              "verifier_detail": "got=['alice@example.com', 'bob.smith+news@mail.example.org', 'carol@sub.example.net.', 'dave@example.io']"
+            },
+            {
+              "task": "git",
+              "passed": false,
+              "seconds": 24.0,
+              "verifier_detail": "subject='chore: seed notes' commits=1 dirty=True"
+            },
+            {
+              "task": "docx_table",
+              "passed": true,
+              "seconds": 43.2,
+              "verifier_detail": "cells=['42', 'APAC', 'Region', 'Revenue']"
+            },
+            {
+              "task": "async",
+              "passed": false,
+              "seconds": 21.7,
+              "verifier_detail": "1.1s out='done 0\\ndone 1\\ndone 2\\ndone 3\\ndone 4'"
+            }
+          ]
+        },
+        "daily": {
+          "passed": 5,
+          "total": 8,
+          "mean_seconds": 35.8,
+          "tasks": [
+            {
+              "task": "tidy_notes",
+              "passed": true,
+              "seconds": 57.2,
+              "verifier_detail": "found=['2025-12-28-差旅报销说明.md', '2026-01-15-客户访谈要点.md', '2026-02-11-周会待办.md', '2026-03-02-季度预算复盘.md', '2026-03-09-上线检查清单.md']"
+            },
+            {
+              "task": "clean_csv",
+              "passed": false,
+              "seconds": 43.1,
+              "verifier_detail": "rows=['2026-03-01,Alice,Beijing,100', '2026-03-02,Bob,Shanghai,200', '2026-03-02,Bob,shanghai,200']"
+            },
+            {
+              "task": "receipt",
+              "passed": true,
+              "seconds": 18.2,
+              "verifier_detail": "vendor='城市咖啡（建国路店）' date='2026-03-05' total=60.0 tax=0.06"
+            },
+            {
+              "task": "meeting",
+              "passed": true,
+              "seconds": 20.7,
+              "verifier_detail": "lines=3 hits={'张三': True, '李四': True, '王五': True}"
+            },
+            {
+              "task": "index",
+              "passed": true,
+              "seconds": 35.6,
+              "verifier_detail": "order=['2026-03-09', '2026-03-02', '2026-02-11', '2026-01-15', '2025-12-28']"
+            },
+            {
+              "task": "email",
+              "passed": true,
+              "seconds": 25.2,
+              "verifier_detail": "checks={'电子发票': True, '48': True, '7 天': True, '称呼': True}"
+            },
+            {
+              "task": "weekly",
+              "passed": false,
+              "seconds": 55.7,
+              "verifier_detail": ""
+            },
+            {
+              "task": "budget",
+              "passed": false,
+              "seconds": 30.5,
+              "verifier_detail": ""
+            }
+          ]
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "model_key": "lfm3",
+      "run_id": "20261219-165146",
+      "records": 11,
+      "metadata": {
+        "started": "2026-12-19T16:51:48.605271+08:00",
+        "run_id": "20261219-165146",
+        "model": "LFM3 1.7B Q4_K_M",
+        "model_sha256": "5ba1edf4bc3571bf0a093335eb5adef0685a7a4196404a3f5e425af3545857bf",
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+        "seed": 42,
+        "autonomy_profile": "freehand",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "task_total": 20
+      }
+    },
+    {
+      "model_key": "lfm3",
+      "run_id": "20261219-170304",
+      "records": 5,
+      "metadata": {
+        "started": "2026-12-19T17:03:05.651225+08:00",
+        "run_id": "20261219-170304",
+        "model": "LFM3 1.7B Q4_K_M",
+        "model_sha256": "5ba1edf4bc3571bf0a093335eb5adef0685a7a4196404a3f5e425af3545857bf",
+        "runner_sha256": "0074b464c0bd3c64b29e27a64533c2df019f6d6a69e2adbfff63bb8877e44be1",
+        "benchmark_source_sha256": {
+          "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+          "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+          "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+        },
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+        "seed": 42,
+        "autonomy_profile": "freehand",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "task_total": 5,
+        "task_filter": [
+          "async",
+          "clean_csv",
+          "meeting",
+          "receipt",
+          "tidy_notes"
+        ]
+      }
+    },
+    {
+      "model_key": "lfm3",
+      "run_id": "20261219-170711",
+      "records": 4,
+      "metadata": {
+        "started": "2026-12-19T17:07:12.719256+08:00",
+        "run_id": "20261219-170711",
+        "model": "LFM3 1.7B Q4_K_M",
+        "model_sha256": "5ba1edf4bc3571bf0a093335eb5adef0685a7a4196404a3f5e425af3545857bf",
+        "runner_sha256": "0074b464c0bd3c64b29e27a64533c2df019f6d6a69e2adbfff63bb8877e44be1",
+        "benchmark_source_sha256": {
+          "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+          "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+          "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+        },
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+        "seed": 42,
+        "autonomy_profile": "freehand",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "task_total": 4,
+        "task_filter": [
+          "budget",
+          "email",
+          "index",
+          "weekly"
+        ]
+      }
+    },
+    {
+      "model_key": "spark",
+      "run_id": "20261219-171125",
+      "records": 5,
+      "metadata": {
+        "started": "2026-12-19T17:11:26.764108+08:00",
+        "run_id": "20261219-171125",
+        "model": "Spark X2.6 1.7B Q4_K_M",
+        "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+        "runner_sha256": "0074b464c0bd3c64b29e27a64533c2df019f6d6a69e2adbfff63bb8877e44be1",
+        "benchmark_source_sha256": {
+          "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+          "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+          "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+        },
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+        "seed": 42,
+        "autonomy_profile": "freehand",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "task_total": 5,
+        "task_filter": [
+          "download",
+          "fix_tests",
+          "merge",
+          "refactor",
+          "spec_impl"
+        ]
+      }
+    },
+    {
+      "model_key": "spark",
+      "run_id": "20261219-171519",
+      "records": 5,
+      "metadata": {
+        "started": "2026-12-19T17:15:20.618367+08:00",
+        "run_id": "20261219-171519",
+        "model": "Spark X2.6 1.7B Q4_K_M",
+        "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+        "runner_sha256": "0074b464c0bd3c64b29e27a64533c2df019f6d6a69e2adbfff63bb8877e44be1",
+        "benchmark_source_sha256": {
+          "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+          "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+          "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+        },
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+        "seed": 42,
+        "autonomy_profile": "freehand",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "task_total": 5,
+        "task_filter": [
+          "cli",
+          "datatrans",
+          "git",
+          "regex",
+          "sqlite"
+        ]
+      }
+    },
+    {
+      "model_key": "spark",
+      "run_id": "20261219-171806",
+      "records": 5,
+      "metadata": {
+        "started": "2026-12-19T17:18:07.486405+08:00",
+        "run_id": "20261219-171806",
+        "model": "Spark X2.6 1.7B Q4_K_M",
+        "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+        "runner_sha256": "0074b464c0bd3c64b29e27a64533c2df019f6d6a69e2adbfff63bb8877e44be1",
+        "benchmark_source_sha256": {
+          "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+          "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+          "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+        },
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+        "seed": 42,
+        "autonomy_profile": "freehand",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "task_total": 5,
+        "task_filter": [
+          "async",
+          "clean_csv",
+          "docx_table",
+          "receipt",
+          "tidy_notes"
+        ]
+      }
+    },
+    {
+      "model_key": "spark",
+      "run_id": "20261219-172130",
+      "records": 5,
+      "metadata": {
+        "started": "2026-12-19T17:21:31.698045+08:00",
+        "run_id": "20261219-172130",
+        "model": "Spark X2.6 1.7B Q4_K_M",
+        "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+        "runner_sha256": "0074b464c0bd3c64b29e27a64533c2df019f6d6a69e2adbfff63bb8877e44be1",
+        "benchmark_source_sha256": {
+          "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+          "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+          "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+        },
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+        "seed": 42,
+        "autonomy_profile": "freehand",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "task_total": 5,
+        "task_filter": [
+          "budget",
+          "email",
+          "index",
+          "meeting",
+          "weekly"
+        ]
+      }
+    }
+  ],
+  "integrity": {
+    "passed": true,
+    "problems": [],
+    "artifact_hashes_checked": 149,
+    "verifiers_reexecuted": 40
+  }
+}

@@ -34,7 +34,9 @@ from openlaoke.types.providers import ProviderConfig, ProviderType
 
 
 class FakeResponse:
-    def __init__(self, payload=None, status: int = 200, raise_http: bool = False, bad_json: bool = False):
+    def __init__(
+        self, payload=None, status: int = 200, raise_http: bool = False, bad_json: bool = False
+    ):
         self.status_code = status
         self._payload = payload
         self._bad_json = bad_json
@@ -111,6 +113,11 @@ def provider(kind: ProviderType = ProviderType.OPENAI, **kwargs) -> ProviderConf
 def test_auth_headers_only_when_a_key_exists() -> None:
     assert _auth_headers(provider(api_key="sk-1")) == {"Authorization": "Bearer sk-1"}
     assert _auth_headers(provider()) == {}
+
+
+def test_opencode_auth_headers_read_environment(monkeypatch) -> None:
+    monkeypatch.setenv("OPENCODE_API_KEY", "oc-env")
+    assert _auth_headers(provider(ProviderType.OPENCODE)) == {"Authorization": "Bearer oc-env"}
 
 
 @pytest.mark.parametrize(
@@ -196,6 +203,51 @@ async def test_models_endpoint_ignores_a_name_equal_to_the_id(http) -> None:
     assert labels == {}
 
 
+@pytest.mark.asyncio
+async def test_opencode_models_use_console_url_and_only_chat_models(http) -> None:
+    http.response = FakeResponse(
+        {
+            "data": [
+                {"id": "gpt-6-luna", "name": "GPT-6 Luna", "type": "chat"},
+                {"id": "image-model", "type": "image"},
+                {"id": "audio-model", "type": "audio"},
+            ]
+        }
+    )
+    ids, labels = await _get_models_endpoint_details(
+        "https://opencode.ai/zen/v1",
+        provider(ProviderType.OPENCODE, api_key="oc-key"),
+    )
+    assert ids == ["gpt-6-luna"]
+    assert labels == {"gpt-6-luna": "GPT-6 Luna"}
+    assert http.requests == ["https://opencode.ai/inference/v1/models"]
+    assert http.headers == [{"Authorization": "Bearer oc-key"}]
+
+
+@pytest.mark.asyncio
+async def test_discover_opencode_models_uses_environment_key(http, monkeypatch) -> None:
+    http.response = FakeResponse({"data": [{"id": "gpt-6-luna", "type": "chat"}]})
+    monkeypatch.setenv("OPENCODE_API_KEY", "oc-env")
+    ids, _labels = await discover_model_details(
+        provider(ProviderType.OPENCODE, base_url=""), use_catalog=False
+    )
+    assert ids == ["gpt-6-luna"]
+    assert http.requests == ["https://opencode.ai/inference/v1/models"]
+    assert http.headers == [{"Authorization": "Bearer oc-env"}]
+
+
+@pytest.mark.asyncio
+async def test_opencode_does_not_fall_back_to_catalog_when_live_request_fails(http) -> None:
+    md._catalog_memory = {"opencode": {"models": {"stale-model": {}}}}
+    http.response = FakeResponse({}, status=401)
+    ids, labels = await discover_model_details(
+        provider(ProviderType.OPENCODE, api_key="oc-key"),
+        use_catalog=True,
+    )
+    assert ids == []
+    assert labels == {}
+
+
 # --------------------------------------------------------------------------- #
 # Ollama /api/tags
 # --------------------------------------------------------------------------- #
@@ -208,7 +260,9 @@ async def test_ollama_tags_without_base_url(http) -> None:
 
 @pytest.mark.asyncio
 async def test_ollama_tags_strips_the_v1_suffix(http) -> None:
-    http.response = FakeResponse({"models": [{"name": "lfm3-1.7b-q4"}, {"model": "no-name"}, "junk"]})
+    http.response = FakeResponse(
+        {"models": [{"name": "lfm3-1.7b-q4"}, {"model": "no-name"}, "junk"]}
+    )
     assert await _get_ollama_tags("http://localhost:11434/v1") == ["lfm3-1.7b-q4"]
     assert http.requests == ["http://localhost:11434/api/tags"]
 
@@ -340,7 +394,9 @@ async def test_discover_falls_back_to_ollama_tags_for_local(http) -> None:
 async def test_discover_uses_the_catalog_when_nothing_live(http) -> None:
     md._catalog_memory = CATALOG
     http.response = FakeResponse({}, status=500)
-    ids, labels = await discover_model_details(provider(ProviderType.OPENAI, base_url="https://x/v1"))
+    ids, labels = await discover_model_details(
+        provider(ProviderType.OPENAI, base_url="https://x/v1")
+    )
     assert ids == ["gpt-4o"]
     assert labels == {}
 
@@ -501,7 +557,8 @@ async def test_effective_limit_defaults_for_an_uncatalogued_local_model(http) ->
     md._catalog_memory = {}
     http.response = FakeResponse({"models": []})
     effective = await get_effective_context_limit(
-        provider(ProviderType.OLLAMA, base_url="http://127.0.0.1:11434/v1", is_local=True), "unknown"
+        provider(ProviderType.OLLAMA, base_url="http://127.0.0.1:11434/v1", is_local=True),
+        "unknown",
     )
     assert effective == md._DEFAULT_LOCAL_CONTEXT
 

@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-12-19T17:21:12.060140+08:00",
+  "model": "Spark X2.6 1.7B Q4_K_M",
+  "model_key": "spark",
+  "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+  "harness": "OpenLaoKe",
+  "autonomy_profile": "freehand",
+  "permission_mode": "auto",
+  "seed": 42,
+  "category": "daily",
+  "task": "receipt",
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 18.2,
+  "passed": true,
+  "verified": true,
+  "verifier_detail": "vendor='城市咖啡（建国路店）' date='2026-03-05' total=60.0 tax=0.06",
+  "artifacts": [
+    {
+      "path": "receipt.json",
+      "sha256": "79b394753d312032da3b3df51aee9c7587804aa2402a08212e74f600dd4bca7a",
+      "size_bytes": 111
+    },
+    {
+      "path": "receipt.txt",
+      "sha256": "f74e6043f4b8f2d90da42f93d4dbd131981f5fca80cb2d0394b0aa09a9adccf5",
+      "size_bytes": 179
+    }
+  ],
+  "stdout_tail": "我来解析这个文件，提取关键信息：                                                \n\n • 商家：城市咖啡（建国路店）                                                   \n • 日期：2026年3月5日 → 2026-03-05                                              \n • 总金额：60.00 元 → 数字 60.00                                                \n • 税率：6% → 小数形式 0.06                                                     \n\n生成 receipt.json：                                                             \n已生成 receipt.json，内容如下：                                                 \n\n                                                                                \n {                                                                              \n   \"vendor\": \"城市咖啡（建国路店）\",                                            \n   \"date\": \"2026-03-05\",                                                        \n   \"total\": 60.00,                                                              \n   \"tax_rate\": 0.06                                                             \n }                                                                              \n                                                                                \n\n数字核对结果：                                                                  \n\n • 合计 60.00 元（拿铁 x2 38.00 + 芝士蛋糕 x1 22.00）✅                         \n • 税率 6% → 0.06 ✅                                                            \n\n--- Session cost: $0.0000 ---\n",
+  "stderr_tail": "",
+  "work_dir": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/spark/20261219-171806/daily/receipt/work"
+}

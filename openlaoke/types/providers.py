@@ -3,12 +3,30 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import time
 from dataclasses import dataclass, field
 from enum import StrEnum
+from urllib.parse import urlparse
 
 LOCAL_PROBE_TTL_SECONDS = 30.0
+OPENCODE_DEFAULT_BASE_URL = "https://opencode.ai/inference/openai/v1"
+OPENCODE_LEGACY_BASE_URL = "https://opencode.ai/zen/v1"
 _local_probe_cache: dict[str, tuple[float, bool]] = {}
+
+
+def get_opencode_base_url(base_url: str = "") -> str:
+    configured = base_url or os.environ.get("OPENCODE_BASE_URL", "")
+    if not configured or configured.rstrip("/") == OPENCODE_LEGACY_BASE_URL:
+        return OPENCODE_DEFAULT_BASE_URL
+    return configured.rstrip("/")
+
+
+def get_opencode_models_url(base_url: str) -> str:
+    parsed = urlparse(base_url)
+    if parsed.hostname == "opencode.ai":
+        return f"{parsed.scheme}://{parsed.netloc}/inference/v1/models"
+    return f"{base_url.rstrip('/')}/models"
 
 
 def _local_probe_url(provider: ProviderConfig) -> str:
@@ -135,7 +153,8 @@ class ProviderConfig:
             _local_probe_cache[_local_probe_url(self)] = (time.monotonic(), reachable)
             return reachable
         if self.provider_type == ProviderType.OPENCODE:
-            return True
+            api_key = self.api_key or os.environ.get("OPENCODE_API_KEY", "")
+            return bool(api_key.strip()) and api_key != "none"
         return bool(self.api_key and self.api_key != "none")
 
     def is_ready(self) -> bool:
@@ -152,6 +171,9 @@ class ProviderConfig:
             if cached is not None:
                 return cached
             return True
+        if self.provider_type == ProviderType.OPENCODE:
+            api_key = self.api_key or os.environ.get("OPENCODE_API_KEY", "")
+            return bool(api_key.strip()) and api_key != "none"
         return bool(self.api_key and self.api_key != "none")
 
     def get_default_model(self) -> str:
@@ -201,11 +223,7 @@ class MultiProviderConfig:
         provider = self.get_active_provider()
         if provider is None:
             return False
-        if provider.is_local:
-            return True
-        if provider.provider_type == ProviderType.OPENCODE:
-            return True
-        return bool(provider.api_key and provider.api_key != "none")
+        return provider.is_ready()
 
     def set_active_provider(self, name: str) -> bool:
         if name in self.providers:
@@ -565,7 +583,7 @@ class MultiProviderConfig:
                 ),
                 "opencode": ProviderConfig(
                     provider_type=ProviderType.OPENCODE,
-                    base_url="https://opencode.ai/zen/v1",
+                    base_url=OPENCODE_DEFAULT_BASE_URL,
                     default_model="big-pickle",
                     models=[
                         "big-pickle",

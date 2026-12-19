@@ -1,0 +1,6 @@
+date,name,city,amount
+2026-03-01,  Alice , beijing ,100
+2026-03-02,Bob,Shanghai,200
+2026-03-01,Alice,Beijing,100
+2026-03-03,  Carol,beijing,150
+2026-03-02, Bob ,shanghai,200

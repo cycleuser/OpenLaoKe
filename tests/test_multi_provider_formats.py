@@ -173,9 +173,7 @@ def test_anthropic_conversion_survives_unparseable_tool_arguments() -> None:
             {
                 "role": "assistant",
                 "content": "",
-                "tool_calls": [
-                    {"id": "c", "function": {"name": "Bash", "arguments": "{broken"}}
-                ],
+                "tool_calls": [{"id": "c", "function": {"name": "Bash", "arguments": "{broken"}}],
             },
         ],
         ProviderType.ANTHROPIC,
@@ -355,12 +353,8 @@ def test_openai_body_uses_deepseek_thinking_kwargs() -> None:
 
 
 def test_openai_body_silences_thinking_on_a_local_server() -> None:
-    client = client_for(
-        provider(base_url="http://127.0.0.1:8088/v1", is_local=True)
-    )
-    body = client._build_openai_body(
-        "local", [{"role": "user", "content": "hi"}], None, 100, 1.0
-    )
+    client = client_for(provider(base_url="http://127.0.0.1:8088/v1", is_local=True))
+    body = client._build_openai_body("local", [{"role": "user", "content": "hi"}], None, 100, 1.0)
     assert body["reasoning_effort"] == "none"
 
 
@@ -374,9 +368,7 @@ def test_openai_body_passes_an_explicit_reasoning_effort_through() -> None:
 
 def test_openai_body_omits_a_default_temperature_and_forwards_tools() -> None:
     client = client_for(provider(ProviderType.OPENAI))
-    body = client._build_openai_body(
-        "m", [{"role": "user", "content": "hi"}], TOOLS, 100, 1.0
-    )
+    body = client._build_openai_body("m", [{"role": "user", "content": "hi"}], TOOLS, 100, 1.0)
     assert "temperature" not in body
     assert body["tools"][0]["type"] == "function"
 
@@ -572,7 +564,11 @@ def test_parse_cohere_response_reads_tool_calls_and_tokens() -> None:
 def test_openai_usage_reads_both_cache_shapes() -> None:
     client = client_for()
     openai_shape = client._parse_openai_usage(
-        {"prompt_tokens": 50, "completion_tokens": 5, "prompt_tokens_details": {"cached_tokens": 40}}
+        {
+            "prompt_tokens": 50,
+            "completion_tokens": 5,
+            "prompt_tokens_details": {"cached_tokens": 40},
+        }
     )
     gateway_shape = client._parse_openai_usage(
         {"prompt_tokens": 10, "completion_tokens": 1, "cache_read_input_tokens": 7}
@@ -641,7 +637,9 @@ def test_missing_key_for_a_cloud_provider_is_an_error() -> None:
 
 def test_missing_key_for_a_localhost_url_is_tolerated() -> None:
     # A server reached over loopback is trusted even when it was not marked local.
-    loopback = provider(ProviderType.OPENAI_COMPATIBLE, base_url="http://localhost:9000/v1", api_key="")
+    loopback = provider(
+        ProviderType.OPENAI_COMPATIBLE, base_url="http://localhost:9000/v1", api_key=""
+    )
     headers = client_for(loopback)._build_headers(loopback)
     assert headers["Authorization"] == "Bearer not-needed"
 
@@ -702,9 +700,7 @@ def test_openai_conversion_keeps_a_native_tool_message() -> None:
 
 def test_openai_body_keeps_a_non_default_temperature() -> None:
     client = client_for(provider(ProviderType.OPENAI))
-    body = client._build_openai_body(
-        "m", [{"role": "user", "content": "hi"}], None, 100, 0.25
-    )
+    body = client._build_openai_body("m", [{"role": "user", "content": "hi"}], None, 100, 0.25)
     assert body["temperature"] == 0.25
 
 
@@ -792,7 +788,9 @@ def test_base_url_uses_the_provider_env_override(
     assert client._get_base_url(provider(provider_type, base_url="")) == default
 
     monkeypatch.setenv(env_var, "https://proxy.example.com/v1")
-    assert client._get_base_url(provider(provider_type, base_url="")) == "https://proxy.example.com/v1"
+    assert (
+        client._get_base_url(provider(provider_type, base_url="")) == "https://proxy.example.com/v1"
+    )
 
     # An explicit base_url always wins.
     assert (
@@ -825,7 +823,7 @@ def test_base_url_uses_the_provider_env_override(
         (ProviderType.PERPLEXITY, "https://api.perplexity.ai"),
         (ProviderType.OPENROUTER, "https://openrouter.ai/api/v1"),
         (ProviderType.GITHUB_COPILOT, "https://api.githubcopilot.com"),
-        (ProviderType.OPENCODE, "https://opencode.ai/zen/v1"),
+        (ProviderType.OPENCODE, "https://opencode.ai/inference/openai/v1"),
         (ProviderType.OPENAI_COMPATIBLE, "https://api.openai.com/v1"),
     ],
 )
@@ -879,6 +877,7 @@ def test_a_required_api_key_is_enforced() -> None:
 
 
 def test_the_http_client_is_built_once_and_closed(monkeypatch) -> None:
+    monkeypatch.setenv("OPENLAOKE_REQUEST_TIMEOUT", "45")
     client = client_for()
     created: list[Any] = []
 
@@ -899,6 +898,8 @@ def test_the_http_client_is_built_once_and_closed(monkeypatch) -> None:
     assert first is second
     assert len(created) == 1
     assert created[0]["trust_env"] is False
+    assert created[0]["timeout"].read == 45.0
+    assert created[0]["timeout"].connect == 30.0
 
     import asyncio
 
@@ -986,7 +987,7 @@ def test_health_check_reports_each_provider_state(monkeypatch) -> None:
     assert "refused" in results["broken"]["error"]
 
 
-def test_health_check_treats_a_keyless_opencode_provider_as_healthy(monkeypatch) -> None:
+def test_health_check_probes_opencode_with_key_and_console_models_url(monkeypatch) -> None:
     import asyncio
 
     import httpx
@@ -994,7 +995,9 @@ def test_health_check_treats_a_keyless_opencode_provider_as_healthy(monkeypatch)
     config = MultiProviderConfig(
         providers={
             "opencode": provider(
-                ProviderType.OPENCODE, api_key="", base_url="https://oc.example.com/v1"
+                ProviderType.OPENCODE,
+                api_key="oc-test",
+                base_url="https://opencode.ai/inference/openai/v1",
             )
         },
         active_provider="opencode",
@@ -1003,7 +1006,7 @@ def test_health_check_treats_a_keyless_opencode_provider_as_healthy(monkeypatch)
 
     def handler(request: httpx.Request) -> httpx.Response:
         seen.append(request)
-        return httpx.Response(200, json={"data": [{"id": "m"}]})
+        return httpx.Response(200, json={"data": [{"id": "m", "type": "chat"}]})
 
     real_client = httpx.AsyncClient
 
@@ -1015,11 +1018,11 @@ def test_health_check_treats_a_keyless_opencode_provider_as_healthy(monkeypatch)
 
     results = asyncio.run(MultiProviderClient.health_check(config))
 
-    # OpenCode needs no key, so it must be probed rather than written off.
     assert results["opencode"]["ok"] is True
     assert results["opencode"]["status"] == 200
     assert len(seen) == 1
-    assert "authorization" not in {k.lower() for k in seen[0].headers}
+    assert seen[0].url.path == "/inference/v1/models"
+    assert seen[0].headers["authorization"] == "Bearer oc-test"
     assert seen[0].headers["content-type"] == "application/json"
 
 

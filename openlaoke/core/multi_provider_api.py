@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import math
 import os
 import random
 import uuid
@@ -24,7 +25,14 @@ from openlaoke.types.core_types import (
     TokenUsage,
     ToolUseBlock,
 )
-from openlaoke.types.providers import MultiProviderConfig, ProviderConfig, ProviderType
+from openlaoke.types.providers import (
+    OPENCODE_DEFAULT_BASE_URL,
+    MultiProviderConfig,
+    ProviderConfig,
+    ProviderType,
+    get_opencode_base_url,
+    get_opencode_models_url,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -156,7 +164,11 @@ class MultiProviderClient:
         self.config = config
         self._proxy = proxy
         self._client: httpx.AsyncClient | None = None
-        self._timeout = 300.0
+        try:
+            timeout = float(os.environ.get("OPENLAOKE_REQUEST_TIMEOUT", "300"))
+            self._timeout = timeout if math.isfinite(timeout) and 1 <= timeout <= 3600 else 300.0
+        except ValueError:
+            self._timeout = 300.0
 
     def _get_client(self) -> httpx.AsyncClient:
         if self._client is None:
@@ -165,7 +177,7 @@ class MultiProviderClient:
                 proxy = None
             limits = httpx.Limits(max_connections=10, max_keepalive_connections=5)
             self._client = httpx.AsyncClient(
-                timeout=httpx.Timeout(self._timeout, connect=30.0),
+                timeout=httpx.Timeout(self._timeout, connect=min(30.0, self._timeout)),
                 limits=limits,
                 proxy=proxy,
                 trust_env=False,
@@ -203,14 +215,17 @@ class MultiProviderClient:
                 continue
             start = _time.time()
             try:
-                # ``is_configured()`` above already rejected keyless providers that
-                # need a key; OpenCode is keyless by design, so a missing key is
-                # not an error here and simply means no Authorization header.
                 headers: dict[str, str] = {"Content-Type": "application/json"}
-                if provider.api_key:
-                    headers["Authorization"] = f"Bearer {provider.api_key}"
-                url = provider.base_url or "https://api.openai.com/v1"
-                url = url.rstrip("/") + "/models"
+                api_key = provider.api_key
+                if provider.provider_type == ProviderType.OPENCODE:
+                    api_key = api_key or os.environ.get("OPENCODE_API_KEY", "")
+                    base_url = get_opencode_base_url(provider.base_url)
+                    url = get_opencode_models_url(base_url)
+                else:
+                    base_url = provider.base_url or "https://api.openai.com/v1"
+                    url = base_url.rstrip("/") + "/models"
+                if api_key:
+                    headers["Authorization"] = f"Bearer {api_key}"
                 async with httpx.AsyncClient(timeout=httpx.Timeout(timeout)) as c:
                     resp = await c.get(url, headers=headers)
                 results[name] = {
@@ -320,10 +335,12 @@ class MultiProviderClient:
         elif provider.provider_type == ProviderType.GITHUB_COPILOT:
             env_url = os.environ.get("GITHUB_COPILOT_BASE_URL", "https://api.githubcopilot.com")
         elif provider.provider_type == ProviderType.OPENCODE:
-            env_url = os.environ.get("OPENCODE_BASE_URL", "https://opencode.ai/zen/v1")
+            env_url = os.environ.get("OPENCODE_BASE_URL", OPENCODE_DEFAULT_BASE_URL)
         elif provider.provider_type == ProviderType.OPENAI_COMPATIBLE:
             env_url = os.environ.get("OPENAI_BASE_URL", "https://api.openai.com/v1")
 
+        if provider.provider_type == ProviderType.OPENCODE:
+            return get_opencode_base_url(provider.base_url or env_url)
         return provider.base_url or env_url
 
     @staticmethod

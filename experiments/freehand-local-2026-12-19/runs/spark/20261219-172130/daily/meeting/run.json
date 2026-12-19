@@ -1,0 +1,33 @@
+{
+  "timestamp": "2026-12-19T17:21:52.377935+08:00",
+  "model": "Spark X2.6 1.7B Q4_K_M",
+  "model_key": "spark",
+  "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+  "harness": "OpenLaoKe",
+  "autonomy_profile": "freehand",
+  "permission_mode": "auto",
+  "seed": 42,
+  "category": "daily",
+  "task": "meeting",
+  "exit_code": 0,
+  "timed_out": false,
+  "seconds": 20.7,
+  "passed": true,
+  "verified": true,
+  "verifier_detail": "lines=3 hits={'张三': True, '李四': True, '王五': True}",
+  "artifacts": [
+    {
+      "path": "actions.md",
+      "sha256": "b9d9e0b6120fa77bd6e822879f342aae4ef2ad6cbefbaf0acdca8e86c43bd6db",
+      "size_bytes": 306
+    },
+    {
+      "path": "meeting.txt",
+      "sha256": "7d75124d3c95aa5c6ae442ff08233db575a0d235a2a6676d45f0c75fd7ff4f99",
+      "size_bytes": 353
+    }
+  ],
+  "stdout_tail": "已完成，actions.md 已生成，包含会议中的三条待办，每条格式为 - [ ] 负责人：事项。\n\n--- Session cost: $0.0000 ---\n",
+  "stderr_tail": "",
+  "work_dir": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/freehand-local-2026-12-19/runs/spark/20261219-172130/daily/meeting/work"
+}

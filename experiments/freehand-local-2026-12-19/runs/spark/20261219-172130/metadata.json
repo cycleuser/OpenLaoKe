@@ -1,0 +1,29 @@
+{
+  "started": "2026-12-19T17:21:31.698045+08:00",
+  "run_id": "20261219-172130",
+  "model": "Spark X2.6 1.7B Q4_K_M",
+  "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+  "runner_sha256": "0074b464c0bd3c64b29e27a64533c2df019f6d6a69e2adbfff63bb8877e44be1",
+  "benchmark_source_sha256": {
+    "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+    "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+    "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+  },
+  "model_server": "llama.cpp 1.1.1",
+  "openlaoke_version": "0.1.52",
+  "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+  "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+  "seed": 42,
+  "autonomy_profile": "freehand",
+  "permission_mode": "auto",
+  "context_window": 16384,
+  "timeout_seconds": 180,
+  "task_total": 5,
+  "task_filter": [
+    "budget",
+    "email",
+    "index",
+    "meeting",
+    "weekly"
+  ]
+}
