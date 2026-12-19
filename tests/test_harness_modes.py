@@ -181,9 +181,35 @@ def test_mode_command_is_registered() -> None:
 def test_cli_keeps_mode_value_out_of_the_prompt() -> None:
     from openlaoke.entrypoints.cli import split_argv
 
-    flags, prompt = split_argv(["-c", "/tmp", "--mode", "pi", "--max-steps", "12", "write", "it"])
+    flags, prompt = split_argv(
+        [
+            "-c",
+            "/tmp",
+            "--mode",
+            "pi",
+            "--autonomy",
+            "tunable",
+            "--autonomy-level",
+            "65",
+            "--max-steps",
+            "12",
+            "write",
+            "it",
+        ]
+    )
 
-    assert flags == ["-c", "/tmp", "--mode", "pi", "--max-steps", "12"]
+    assert flags == [
+        "-c",
+        "/tmp",
+        "--mode",
+        "pi",
+        "--autonomy",
+        "tunable",
+        "--autonomy-level",
+        "65",
+        "--max-steps",
+        "12",
+    ]
     assert prompt == ["write", "it"]
 
 
@@ -196,3 +222,35 @@ def test_non_interactive_honours_cli_max_steps() -> None:
         engine_kwargs_for(SimpleNamespace(max_steps=None), mode)["max_iterations"] == mode.max_steps
     )
     assert engine_kwargs_for(SimpleNamespace(max_steps=0), mode)["max_iterations"] == mode.max_steps
+
+
+def test_non_interactive_autonomy_scales_steps_unless_explicit() -> None:
+    from openlaoke.entrypoints.cli import engine_kwargs_for
+
+    mode = get_mode("balanced")
+    strict = SimpleNamespace(
+        max_steps=mode.max_steps,
+        max_steps_explicit=False,
+        autonomy_profile="strict",
+        autonomy_level=50,
+        session_config=SimpleNamespace(model="qwen3-1.7b"),
+        compact_state={},
+    )
+    free = SimpleNamespace(
+        max_steps=mode.max_steps,
+        max_steps_explicit=False,
+        autonomy_profile="free",
+        autonomy_level=100,
+        session_config=SimpleNamespace(model="qwen3-1.7b"),
+        compact_state={},
+    )
+    explicit = SimpleNamespace(
+        max_steps=12,
+        max_steps_explicit=True,
+        autonomy_profile="free",
+        autonomy_level=100,
+    )
+
+    assert engine_kwargs_for(strict, mode)["max_iterations"] == 32
+    assert engine_kwargs_for(free, mode)["max_iterations"] == 100
+    assert engine_kwargs_for(explicit, mode)["max_iterations"] == 12

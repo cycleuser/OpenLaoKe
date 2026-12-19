@@ -5,6 +5,7 @@ from __future__ import annotations
 from openlaoke.commands.base import (
     ArtifactsCommand,
     AuditCommand,
+    AutonomyCommand,
     BatchCommand,
     CacheCommand,
     ClearCommand,
@@ -66,6 +67,7 @@ def register_all() -> None:
     commands = [
         ArtifactsCommand(),
         AuditCommand(),
+        AutonomyCommand(),
         ClearCommand(),
         CompactCommand(),
         BatchCommand(),

@@ -103,6 +103,7 @@ class AppState:
     tool_call_counts: dict[str, int] = field(default_factory=dict)
     language: str = "en"
     caveman_mode: bool = False
+    caveman_explicit: bool = False
     max_tool_history: int = 4096
     max_steps: int = 100
     # True only when --max-steps was typed. The CLI fills max_steps from the
@@ -110,6 +111,9 @@ class AppState:
     # a deliberate one without this flag (insomnia mode outranks the former).
     max_steps_explicit: bool = False
     harness_mode: str = "balanced"
+    autonomy_profile: str = "adaptive"
+    autonomy_level: int = 50
+    autonomy_effective_level: int = 50
     use_all_tools: bool = False
 
     _snapshot_store: SnapshotStore | None = field(default=None, repr=False)

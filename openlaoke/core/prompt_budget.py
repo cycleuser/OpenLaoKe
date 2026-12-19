@@ -79,14 +79,20 @@ def assemble(
     parts: list[str] = []
     used = 0
 
-    for block in blocks:
+    for index, block in enumerate(blocks):
         if not block.text:
             continue
         separator = block.separator if parts else ""
         cost = estimate_text_tokens(block.text) + estimate_text_tokens(separator)
-        if max_tokens is not None and not block.required and used + cost > max_tokens:
-            report.dropped.append(block.name)
-            continue
+        if max_tokens is not None and not block.required:
+            required_after = sum(
+                estimate_text_tokens(later.text) + estimate_text_tokens(later.separator)
+                for later in blocks[index + 1 :]
+                if later.text and later.required
+            )
+            if used + cost + required_after > max_tokens:
+                report.dropped.append(block.name)
+                continue
         parts.append(separator + block.text)
         used += cost
         report.included.append(block.name)

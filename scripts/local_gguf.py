@@ -95,6 +95,15 @@ PRESETS: dict[str, Preset] = {
         size_gb=1.10,
         note="同尺寸里实测质量更稳，启动需关掉 reasoning",
     ),
+    "spark-x2.6-1.7b": Preset(
+        key="spark-x2.6-1.7b",
+        repo="XHToken/Spark-X2.6-1.7B-GGUF",
+        filename="Spark-X2.6-1.7B-Q4_K_M.gguf",
+        alias="spark-2.6-1.7b-q4",
+        label="Spark X2.6 1.7B Q4_K_M",
+        size_gb=1.77,
+        note="Spark X2.6 1.7B 的 Q4_K_M GGUF",
+    ),
 }
 
 DEFAULT_PRESET = "qwen3.5-2b"

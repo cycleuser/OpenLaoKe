@@ -255,7 +255,8 @@ wechat.md
 /.codegraph
 
 # Test suite and artifacts — kept local, not tracked
-/tests/
+/tests/*
+!/tests/test_autonomy.py
 .toml
 .codegraph/daemon.pid
 

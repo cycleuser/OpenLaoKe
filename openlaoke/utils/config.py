@@ -72,6 +72,8 @@ class AppConfig:
     # The mode supplies default effort, step budget, tool profile, and
     # system-prompt directives; see core/harness_modes.py.
     mode: str = "balanced"
+    autonomy_profile: str = "adaptive"
+    autonomy_level: int = 50
     local_n_ctx: int = 8192
     context_cap_tokens: int = 0
     permission_mode: str = "auto"
@@ -207,6 +209,8 @@ def load_config() -> AppConfig:
                 thinking_budget=data.get("thinking_budget", 0),
                 reasoning_effort=data.get("reasoning_effort", "low"),
                 mode=data.get("mode", "balanced"),
+                autonomy_profile=data.get("autonomy_profile", "adaptive"),
+                autonomy_level=min(100, max(0, int(data.get("autonomy_level", 50)))),
                 local_n_ctx=data.get("local_n_ctx", 8192),
                 context_cap_tokens=data.get("context_cap_tokens", 0),
                 permission_mode=data.get("permission_mode", "auto"),
@@ -282,6 +286,8 @@ def save_config(config: AppConfig) -> None:
         "thinking_budget": config.thinking_budget,
         "reasoning_effort": config.reasoning_effort,
         "mode": config.mode,
+        "autonomy_profile": config.autonomy_profile,
+        "autonomy_level": min(100, max(0, int(config.autonomy_level))),
         "local_n_ctx": config.local_n_ctx,
         "context_cap_tokens": config.context_cap_tokens,
         "permission_mode": config.permission_mode,

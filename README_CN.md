@@ -39,6 +39,18 @@ pi 的内置命令一一对应地实现了：
 
 另有几个符合同样哲学的新增命令：`/prompt`（展开 prompt 模板）、`/skill`（列出或激活技能）、`/mode`（切换协作风格）、`/theme`、`/help`。
 
+`/autonomy` 单独调整模型行为指引的强弱，与 `/mode` 的 harness 预设分开：
+
+```text
+/autonomy strict       # 严格、步骤明确
+/autonomy tunable 65   # 自定义 0–100
+/autonomy adaptive     # 根据模型参数量级推断与上下文窗口调整
+/autonomy freehand     # 少量流程提示，由模型决定工作方法
+/autonomy free         # 不再追加自主流程指引
+```
+
+数值越高，额外流程提示越少，单次任务的步骤与工具调用预算也会适度增加并保持上限。模型规模由模型 ID 推断，未标注规模时按中档估计；上下文窗口优先读取 provider 元数据。`freehand` 和 `free` 不再附加 `/mode` 的工作流程指引；`free` 也不加其他 autonomy 流程提示，但基础系统要求、工具权限、重复调用熔断和最大步数保护仍然有效，不改变现有 Bash/文件操作授权策略。FreeHand 的无沙箱、无审批执行方式不在此模式中复现。
+
 平时换模型用 `/models`：把所有能用的 provider/模型排成一条带编号的列表，当前那对打星，选一个数字就行。
 
 - `/models` —— 列出编号；在终端里直接问你要第几个

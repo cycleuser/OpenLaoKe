@@ -349,7 +349,8 @@ async def test_add_custom_provider_usage_error(state, wiring) -> None:
 
 
 @pytest.mark.asyncio
-async def test_add_preset_by_key(state, wiring) -> None:
+async def test_add_preset_by_key(state, wiring, monkeypatch) -> None:
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
     config = set_config(wiring, {})
     result = await ModelCommand().execute(ctx(state, "add deepseek"))
     assert result.message.startswith("Added deepseek (DeepSeek).")

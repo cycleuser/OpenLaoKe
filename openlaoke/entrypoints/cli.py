@@ -37,6 +37,8 @@ _VALUE_FLAGS = frozenset(
         "--thinking-budget",
         "--reasoning-effort",
         "--mode",
+        "--autonomy",
+        "--autonomy-level",
         "--max-steps",
         "--max-tool-history",
         "--cors",
@@ -227,6 +229,17 @@ def main() -> None:
         ),
     )
     parser.add_argument(
+        "--autonomy",
+        default=None,
+        help="Autonomy profile: strict, tunable, adaptive, freehand, or free",
+    )
+    parser.add_argument(
+        "--autonomy-level",
+        type=int,
+        default=None,
+        help="Autonomy level from 0 to 100; selects the tunable profile when used alone",
+    )
+    parser.add_argument(
         "--verbose",
         action="store_true",
         help="Enable verbose output",
@@ -360,6 +373,27 @@ def main() -> None:
     if args.model:
         config.providers.active_model = args.model
 
+    from openlaoke.core.autonomy import is_valid_profile, normalize_profile
+
+    if args.autonomy is not None:
+        if not is_valid_profile(args.autonomy):
+            console.print(
+                f"[red]Unknown autonomy profile: {args.autonomy}[/red] "
+                "(choose strict, tunable, adaptive, freehand, or free)"
+            )
+            return
+        config.autonomy_profile = normalize_profile(args.autonomy)
+    if args.autonomy_level is not None:
+        if not 0 <= args.autonomy_level <= 100:
+            console.print("[red]Autonomy level must be from 0 to 100.[/red]")
+            return
+        if args.autonomy and config.autonomy_profile != "tunable":
+            console.print("[red]--autonomy-level can only be used with the tunable profile.[/red]")
+            return
+        if not args.autonomy:
+            config.autonomy_profile = "tunable"
+        config.autonomy_level = args.autonomy_level
+
     if args.thinking_budget:
         config.thinking_budget = args.thinking_budget
 
@@ -407,6 +441,8 @@ def main() -> None:
     config.reasoning_effort = effort
     app_state.session_config.reasoning_effort = effort
     app_state.harness_mode = mode.key
+    app_state.autonomy_profile = config.autonomy_profile
+    app_state.autonomy_level = config.autonomy_level
 
     if config.auto_approve_all:
         from openlaoke.types.core_types import PermissionMode
@@ -435,8 +471,10 @@ def main() -> None:
     # Handle --caveman / --no-caveman
     if args.caveman is True:
         app_state.caveman_mode = True
+        app_state.caveman_explicit = True
     elif args.no_caveman:
         app_state.caveman_mode = False
+        app_state.caveman_explicit = True
     if args.max_tool_history:
         app_state.max_tool_history = args.max_tool_history
     app_state.max_steps = args.max_steps if args.max_steps is not None else mode.max_steps
@@ -530,6 +568,16 @@ async def _run_non_interactive(prompt: str, app_state, config) -> None:
         if provider
         else None
     )
+    app_state.compact_state["model_window"] = window
+    from openlaoke.core.autonomy import resolve_policy
+
+    autonomy_policy = resolve_policy(
+        app_state.autonomy_profile,
+        app_state.autonomy_level,
+        app_state.session_config.model,
+        window,
+    )
+    app_state.autonomy_effective_level = autonomy_policy.level
     system_prompt = build_system_prompt(
         app_state, registry.get_all_for_prompt(), max_tokens=budget_for_window(window)
     )
@@ -583,7 +631,27 @@ def engine_kwargs_for(app_state: Any, mode: Any) -> dict[str, Any]:
     from openlaoke.core.harness_modes import engine_kwargs
 
     kwargs = engine_kwargs(mode)
-    kwargs["max_iterations"] = getattr(app_state, "max_steps", None) or mode.max_steps
+    explicit_steps = getattr(app_state, "max_steps_explicit", False)
+    if explicit_steps:
+        kwargs["max_iterations"] = getattr(app_state, "max_steps", None) or mode.max_steps
+    elif hasattr(app_state, "autonomy_profile"):
+        configured_steps = getattr(app_state, "max_steps", None) or mode.max_steps
+        if configured_steps != mode.max_steps:
+            kwargs["max_iterations"] = configured_steps
+            return kwargs
+        from openlaoke.core.autonomy import resolve_policy, step_limit
+
+        model = getattr(getattr(app_state, "session_config", None), "model", "")
+        context_window = getattr(app_state, "compact_state", {}).get("model_window")
+        level = resolve_policy(
+            app_state.autonomy_profile,
+            getattr(app_state, "autonomy_level", 50),
+            model,
+            context_window,
+        ).level
+        kwargs["max_iterations"] = step_limit(configured_steps, level)
+    else:
+        kwargs["max_iterations"] = getattr(app_state, "max_steps", None) or mode.max_steps
     return kwargs
 
 

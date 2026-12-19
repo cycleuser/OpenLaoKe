@@ -77,6 +77,7 @@ _BRACE_KV = re.compile(r"(\w+)\s*:\s*<\|[^|]*\|[^>]*>")
 
 LOCAL_ANSWER_ENDERS = '。！？.!?）)】”"'
 
+
 @dataclass
 class StreamedTurn:
     """What one streamed provider response produced (see _stream_provider_turn)."""
@@ -1344,6 +1345,7 @@ class REPL:
         the cacheable-prefix fingerprint (so cache breaks are visible) and
         sanitizes tool schemas for small models.
         """
+        from openlaoke.core.autonomy import tool_call_limit
         from openlaoke.core.compact.fast_pruner import fast_prune, fast_prune_aggressive
         from openlaoke.core.small_model_optimizations import (
             SmallModelGuard,
@@ -1352,11 +1354,20 @@ class REPL:
         )
 
         model_size = estimate_model_size_from_name(self.app_state.session_config.model)
-        # Auto-enable caveman mode for tiny/small models (unless explicitly toggled)
-        if model_size in ("tiny", "small"):
-            self.app_state.caveman_mode = True
+        level = getattr(self.app_state, "autonomy_effective_level", 50)
+        if not getattr(self.app_state, "caveman_explicit", False):
+            self.app_state.caveman_mode = model_size in ("tiny", "small") and level < 70
         if self._guard is None or self._guard.model_size != model_size:
             self._guard = SmallModelGuard(model_size=model_size)
+        if isinstance(self._guard, SmallModelGuard):
+            base_tool_limits = {
+                "tiny": (12, 15),
+                "small": (20, 25),
+                "medium": (30, 40),
+                "large": (50, 60),
+            }.get(model_size, (20, 25))
+            self._guard.max_tool_calls = tool_call_limit(base_tool_limits[0], level)
+            self._guard.max_task_tool_calls = tool_call_limit(base_tool_limits[1], level)
         # Prefer the model's real context window from the catalog; fall back to
         # a size-based estimate for providers the catalog does not cover.
         fallback_ctx = {
@@ -1572,6 +1583,7 @@ class REPL:
         )
 
         model_size = estimate_model_size_from_name(self.app_state.session_config.model)
+        from openlaoke.core.autonomy import guidance, resolve_policy
         from openlaoke.core.model_discovery import get_effective_context_limit
 
         _active_provider = (
@@ -1582,10 +1594,17 @@ class REPL:
             if _active_provider
             else None
         )
-        for part in (
-            get_small_model_guidance(model_size),
-            apply_structured_thinking_prefix("code"),
-        ):
+        policy = resolve_policy(
+            getattr(self.app_state, "autonomy_profile", "adaptive"),
+            getattr(self.app_state, "autonomy_level", 50),
+            self.app_state.session_config.model,
+            context_limit,
+        )
+        self.app_state.autonomy_effective_level = policy.level
+        runtime_blocks.append(guidance(policy))
+        model_guidance = get_small_model_guidance(model_size) if policy.level < 70 else ""
+        thinking_prefix = apply_structured_thinking_prefix("code") if policy.level < 70 else ""
+        for part in (model_guidance, thinking_prefix):
             if part:
                 runtime_blocks.append(part)
         if runtime_blocks:
@@ -1654,6 +1673,15 @@ class REPL:
         # longer than a small model's whole window. Building first meant the
         # budget arrived too late to apply and the extras were never bounded.
         context_limit, model_size = await self._inject_runtime_context(messages)
+        from openlaoke.core.autonomy import step_limit
+
+        configured_steps = getattr(self.app_state, "max_steps", 0) or _mode.max_steps
+        if (
+            not self.app_state.insomnia_mode
+            and not getattr(self.app_state, "max_steps_explicit", False)
+            and configured_steps == _mode.max_steps
+        ):
+            max_iterations = step_limit(max_iterations, self.app_state.autonomy_effective_level)
         from openlaoke.core.prompt_budget import budget_for_window
 
         self._cache_guard.set_prompt_budget(budget_for_window(context_limit))

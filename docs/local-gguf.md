@@ -16,6 +16,7 @@ OpenLaoKe 核心不依赖 llama.cpp，也没有内置下载器。本地 GGUF 是
 ```bash
 python scripts/local_gguf.py list                 # 内置档位与体积
 python scripts/local_gguf.py download qwen3.5-2b  # 下载，支持断点续传
+python scripts/local_gguf.py download spark-x2.6-1.7b
 python scripts/local_gguf.py up qwen3.5-2b        # 下载 + 后台启动 + 注册 provider
 python scripts/local_gguf.py serve --file <path>  # 直接服务已有的 gguf，不下载
 python scripts/local_gguf.py up qwen3.5-2b --activate   # 同时设为默认
@@ -81,6 +82,7 @@ OpenLaoKe 配置就再加 `--register`（provider 名由文件名生成，如
 | `qwen3.5-2b` | 1.28 GB | 默认，中文与简单工具调用都能用 |
 | `qwen3.5-4b` | 2.74 GB | 编程与工具调用明显更好 |
 | `lfm3-1.7b` | 1.10 GB | 同尺寸里质量更稳，启动要关 reasoning |
+| `spark-x2.6-1.7b` | 1.77 GB | Spark X2.6 1.7B 的 Q4_K_M GGUF |
 
 ## 预期
 

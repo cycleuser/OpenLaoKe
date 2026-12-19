@@ -1,0 +1,178 @@
+{
+  "date": "2026-12-19",
+  "openlaoke_version": "0.1.52",
+  "python_version": "3.14.11",
+  "llama_cpp_version": "1.1.1",
+  "opencode_version": "2.6.4",
+  "tasks": [
+    {
+      "id": "fib",
+      "prompt": "Create answer.py with an iterative fib(n) and a __main__ block that prints fib(10). Run it to verify.",
+      "expected": "55"
+    },
+    {
+      "id": "merge",
+      "prompt": "Create merge_sort.py implementing merge sort and a __main__ block that sorts [5, 3, 1, 4, 2] and prints the result. Run it to verify.",
+      "expected": "[1, 2, 3, 4, 5]"
+    }
+  ],
+  "local_runtime": {
+    "harness": "OpenLaoKe CLI",
+    "autonomy_profile": "adaptive",
+    "context_window": 16384,
+    "reasoning": "off",
+    "seed": 42,
+    "permission_scope": "bypass for fresh temporary task directories"
+  },
+  "opencode_runtime": {
+    "harness": "opencode run --standalone --auto",
+    "models": [
+      "opencode/mimo-v2.6-flash-free",
+      "opencode/nemotron-3.5-super-vl-free",
+      "opencode/subq-savant-1.4-free"
+    ],
+    "seed": null
+  },
+  "models": [
+    {
+      "harness": "openlaoke",
+      "model": "LFM3 1.7B Q4_K_M",
+      "model_sha256": "5ba1edf4bc3571bf0a093335eb5adef0685a7a4196404a3f5e425af3545857bf",
+      "tasks": [
+        {
+          "id": "fib",
+          "seconds": 49.6,
+          "exit_code": 0,
+          "passed": true,
+          "verified_output": "55",
+          "artifact_sha256": "93e98f1aad5d788655e8e059255747cd4e0c304e1e15a1229d0dbc603cd2b2c4"
+        },
+        {
+          "id": "merge",
+          "seconds": 58.8,
+          "exit_code": 0,
+          "passed": true,
+          "verified_output": "[1, 2, 3, 4, 5]",
+          "artifact_sha256": "5902b27d5fd1de46718336abe65402a9102cd0c9ed9d63b67bae8982473a647f"
+        }
+      ],
+      "pass": 2,
+      "total": 2,
+      "mean_seconds": 54.2
+    },
+    {
+      "harness": "openlaoke",
+      "model": "Spark X2.6 1.7B Q4_K_M",
+      "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+      "tasks": [
+        {
+          "id": "fib",
+          "seconds": 38.5,
+          "exit_code": 0,
+          "passed": true,
+          "verified_output": "55",
+          "artifact_sha256": "4f7eb3fc25454992c18ca5836b8c15591019ab3021072064a4f8a8079b740319"
+        },
+        {
+          "id": "merge",
+          "seconds": 28.9,
+          "exit_code": 0,
+          "passed": true,
+          "verified_output": "[1, 2, 3, 4, 5]",
+          "artifact_sha256": "47b27a7ad2c1f4c934a1891ceff50690ab08f108f1a6e6eb92b141f8e8f07632"
+        }
+      ],
+      "pass": 2,
+      "total": 2,
+      "mean_seconds": 33.7
+    },
+    {
+      "harness": "opencode",
+      "model": "opencode/mimo-v2.6-flash-free",
+      "model_sha256": null,
+      "tasks": [
+        {
+          "id": "fib",
+          "seconds": 46.8,
+          "exit_code": 0,
+          "passed": true,
+          "verified_output": "55",
+          "artifact_sha256": "d24b33250ab136a626f9efbd5350e1ba9bf4a97fb4c6b20b09dc99547120c502"
+        },
+        {
+          "id": "merge",
+          "seconds": 36.3,
+          "exit_code": 0,
+          "passed": true,
+          "verified_output": "[1, 2, 3, 4, 5]",
+          "artifact_sha256": "abe3fbbe70fd61c1aef0d162b032720f8a541b32b2d09a7fdc74af6d903e7eb2"
+        }
+      ],
+      "pass": 2,
+      "total": 2,
+      "mean_seconds": 41.6
+    },
+    {
+      "harness": "opencode",
+      "model": "opencode/nemotron-3.5-super-vl-free",
+      "model_sha256": null,
+      "tasks": [
+        {
+          "id": "fib",
+          "seconds": 25.2,
+          "exit_code": 0,
+          "passed": true,
+          "verified_output": "55",
+          "artifact_sha256": "3190620d552123ca6b99e5fd795a7fc6e659ae542676077237b76b3f5b970e82"
+        },
+        {
+          "id": "merge",
+          "seconds": 28.3,
+          "exit_code": 0,
+          "passed": true,
+          "verified_output": "[1, 2, 3, 4, 5]",
+          "artifact_sha256": "24af979bfe52e59a6ac07c3d4d5496aa6a0538e005480b6a8711cdde4be9adae"
+        }
+      ],
+      "pass": 2,
+      "total": 2,
+      "mean_seconds": 26.8
+    },
+    {
+      "harness": "opencode",
+      "model": "opencode/subq-savant-1.4-free",
+      "model_sha256": null,
+      "tasks": [
+        {
+          "id": "fib",
+          "seconds": 23.7,
+          "exit_code": 0,
+          "passed": true,
+          "verified_output": "55",
+          "artifact_sha256": "9cb05cbfc77d0eefe7b33001c9c2014d6b17168afa9b282bb4758a95b0c5615b"
+        },
+        {
+          "id": "merge",
+          "seconds": 26.2,
+          "exit_code": 0,
+          "passed": true,
+          "verified_output": "[1, 2, 3, 4, 5]",
+          "artifact_sha256": "cb893ca35add04c39ef0a8f4e17a71327985d81028c36be37729b22b38a11ac2"
+        }
+      ],
+      "pass": 2,
+      "total": 2,
+      "mean_seconds": 25.0
+    }
+  ],
+  "limitations": [
+    "One run per model/task; the table is a smoke test, not a statistically reliable ranking.",
+    "The OpenLaoKe local-model and OpenCode CLI rows use different harnesses and have different timing boundaries.",
+    "Tasks cover short single-file programming only; they do not measure long-horizon autonomy or complex repository changes."
+  ],
+  "evidence_directories": {
+    "lfm3_openlaoke": "/private/var/folders/h0/64ycsy616rbb9rsm15zj4tpm0000gn/T/opencode/openlaoke-bench-lfm3-z465swyd",
+    "spark_openlaoke": "/private/var/folders/h0/64ycsy616rbb9rsm15zj4tpm0000gn/T/opencode/openlaoke-bench-spark-seed42-85gig29l",
+    "opencode_models": "/private/var/folders/h0/64ycsy616rbb9rsm15zj4tpm0000gn/T/opencode/opencode-bench-free-ytelusgn"
+  }
+}

@@ -33,15 +33,38 @@ def system_prompt_blocks(
     world_context: str = "",
 ) -> list[PromptBlock]:
     """The prompt as ordered, tiered blocks (required first, in prompt order)."""
-    from openlaoke.core.cache_guard import SYSTEM_PROMPT_STATIC
-    from openlaoke.core.harness_modes import mode_directives
+    from openlaoke.core.autonomy import (
+        guidance,
+        includes_harness_directives,
+        resolve_policy,
+    )
+    from openlaoke.core.cache_guard import system_prompt_base
 
     blocks = [
-        PromptBlock("rules", SYSTEM_PROMPT_STATIC, REQUIRED),
-        PromptBlock(
-            "mode", mode_directives(getattr(app_state, "harness_mode", "balanced")), REQUIRED
-        ),
+        PromptBlock("rules", system_prompt_base(app_state), REQUIRED),
     ]
+    if includes_harness_directives(getattr(app_state, "autonomy_profile", "adaptive")):
+        from openlaoke.core.harness_modes import mode_directives
+
+        blocks.append(
+            PromptBlock(
+                "mode", mode_directives(getattr(app_state, "harness_mode", "balanced")), REQUIRED
+            )
+        )
+    blocks.append(
+        PromptBlock(
+            "autonomy",
+            guidance(
+                resolve_policy(
+                    getattr(app_state, "autonomy_profile", "adaptive"),
+                    getattr(app_state, "autonomy_effective_level", 50),
+                    getattr(app_state.session_config, "model", ""),
+                    getattr(app_state, "compact_state", {}).get("model_window"),
+                )
+            ),
+            OPTIONAL,
+        )
+    )
 
     if world_context:
         blocks.append(PromptBlock("context", f"## Current Context\n{world_context}", OPTIONAL))

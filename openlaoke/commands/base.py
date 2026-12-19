@@ -680,6 +680,111 @@ class ModeCommand(SlashCommand):
         )
 
 
+class AutonomyCommand(SlashCommand):
+    name = "autonomy"
+    description = "Set model guidance: strict, tunable, adaptive, freehand, or free"
+    aliases = ["control"]
+
+    async def execute(self, ctx: CommandContext) -> CommandResult:
+        from openlaoke.core.autonomy import (
+            PROFILE_LEVELS,
+            PROFILES,
+            is_valid_profile,
+            normalize_profile,
+            resolve_policy,
+        )
+        from openlaoke.utils.config import load_config, save_config
+
+        config = load_config()
+        state = ctx.app_state
+        args = ctx.args.strip().lower().split()
+        current_profile = normalize_profile(
+            getattr(state, "autonomy_profile", config.autonomy_profile)
+        )
+        current_level = min(
+            100, max(0, int(getattr(state, "autonomy_level", config.autonomy_level)))
+        )
+
+        if not args or args[0] in ("list", "ls", "show"):
+            policy = resolve_policy(
+                current_profile,
+                current_level,
+                state.session_config.model,
+                getattr(state, "compact_state", {}).get("model_window"),
+            )
+            lines = [
+                f"Autonomy: {current_profile} ({policy.level}/100 effective)",
+                "Profiles: strict | tunable [0-100] | adaptive | freehand | free",
+                "Numeric shorthand: /autonomy 65",
+                "Runtime permissions and hard loop/step safeguards remain active in every profile.",
+            ]
+            return CommandResult(message="\n".join(lines))
+
+        requested = args[0]
+        level = current_level
+        if requested.isdigit():
+            if len(args) > 1:
+                return CommandResult(
+                    success=False,
+                    message="Use /autonomy <0-100> or /autonomy tunable <0-100>.",
+                )
+            profile = "tunable"
+            level = int(requested)
+        else:
+            if not is_valid_profile(requested):
+                valid = ", ".join(PROFILES)
+                return CommandResult(
+                    success=False,
+                    message=f"Unknown autonomy profile: {requested}\nProfiles: {valid}",
+                )
+            profile = normalize_profile(requested)
+            if profile == "tunable":
+                if len(args) > 1:
+                    try:
+                        level = int(args[1])
+                    except ValueError:
+                        return CommandResult(
+                            success=False,
+                            message="Tunable level must be an integer from 0 to 100.",
+                        )
+                elif current_profile != "tunable":
+                    level = 50
+            else:
+                if len(args) > 1:
+                    return CommandResult(
+                        success=False,
+                        message=f"/autonomy {profile} does not take a numeric argument.",
+                    )
+                level = PROFILE_LEVELS.get(profile, current_level)
+
+        if not 0 <= level <= 100:
+            return CommandResult(
+                success=False,
+                message="Autonomy level must be an integer from 0 to 100.",
+            )
+
+        config.autonomy_profile = profile
+        config.autonomy_level = level
+        save_config(config)
+        state.autonomy_profile = profile
+        state.autonomy_level = level
+        policy = resolve_policy(profile, level, state.session_config.model)
+        state.autonomy_effective_level = policy.level
+        if not getattr(state, "caveman_explicit", False):
+            state.caveman_mode = policy.model_size in ("tiny", "small") and policy.level < 70
+
+        guard = getattr(state, "_cache_guard", None)
+        if guard is not None and hasattr(guard, "invalidate"):
+            guard.invalidate()
+
+        return CommandResult(
+            message=(
+                f"Autonomy: {profile} ({policy.level}/100 effective)\n"
+                "Configured tool permissions and bounded runtime safeguards are unchanged."
+            )
+        )
+
+
 class ThinkingCommand(SlashCommand):
     name = "thinking"
     description = "Toggle or show thinking display"
