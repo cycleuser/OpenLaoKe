@@ -237,11 +237,11 @@ async def run_loop(
     active_provider = provider_config.get_active_provider() if provider_config is not None else None
     is_local = bool(active_provider is not None and getattr(active_provider, "is_local", False))
     local_limit = {
-        "tiny": 6,
-        "small": 8,
-        "medium": 10,
-        "large": 12,
-    }.get(estimate_model_size_from_name(model_name), 8)
+        "tiny": 10,
+        "small": 12,
+        "medium": 14,
+        "large": 16,
+    }.get(estimate_model_size_from_name(model_name), 12)
     local_tool_rounds = 0
     local_finalized = False
 
@@ -466,6 +466,8 @@ def _as_text(content: Any) -> str:
 
 _RUNNABLE_SUFFIXES = (".py", ".sh", ".bash", ".js", ".mjs", ".ts", ".rb", ".pl")
 _RUNNERS = re.compile(r"\b(?:python3?|pytest|bash|sh|node|deno|ruby|perl|uv\s+run|bun)\b")
+_PYTEST_COMMAND = re.compile(r"\b(?:pytest|py\.test)\b")
+_UNITTEST_COMMAND = re.compile(r"\bpython[0-9.]*\s+-m\s+unittest\b")
 
 
 def runnable_written(names: set[str]) -> list[str]:
@@ -484,7 +486,13 @@ def verifies_artifact(command: str, written_names: set[str]) -> bool:
     lowered = command.lower()
     if not _RUNNERS.search(lowered):
         return False
-    return any(name.lower() in lowered for name in written_names)
+    if any(name.lower() in lowered for name in written_names):
+        return True
+    if any(flag in lowered for flag in ("--version", "--help", "--collect-only")):
+        return False
+    if _PYTEST_COMMAND.search(lowered):
+        return True
+    return bool(_UNITTEST_COMMAND.search(lowered))
 
 
 def _error(tool_use_id: str, message: str) -> ToolResultBlock:

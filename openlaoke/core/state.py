@@ -121,6 +121,7 @@ class AppState:
     _listeners: list[Callable[[AppState], None]] = field(default_factory=list, repr=False)
     _persist_path: str | None = None
     _insomnia_engine: Any = None
+    _world_sensor: Any = None
     _cache_guard: Any = None
     _cache_monitor: Any = None
     _task_manager: Any = None

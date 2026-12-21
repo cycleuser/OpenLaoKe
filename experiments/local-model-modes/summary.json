@@ -1,14 +1,706 @@
 {
-  "generated": "2026-12-19T18:21:22.177964+08:00",
+  "generated": "2026-12-19T18:35:57.386460+08:00",
   "scope": "Local model harness-mode and budget pilot; only runs that recorded request settings as applied are included. Independent task verifiers decide pass/fail.",
-  "runs": [],
-  "comparisons": [],
+  "runs": [
+    {
+      "model_key": "lfm3",
+      "run_id": "20261219-182127",
+      "records": 1,
+      "metadata": {
+        "started": "2026-12-19T18:21:29.543519+08:00",
+        "experiment_kind": "local-harness-mode-and-budget-comparison",
+        "run_id": "20261219-182127",
+        "model": "LFM3 1.7B Q4_K_M",
+        "model_sha256": "5ba1edf4bc3571bf0a093335eb5adef0685a7a4196404a3f5e425af3545857bf",
+        "runner_sha256": "69550d58f5488635a6f43ce0232e690f8d8aa0b8e3cdd5e00f302cd865d7f91a",
+        "benchmark_source_sha256": {
+          "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+          "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+          "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+        },
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+        "seed": 42,
+        "harness_mode": "pi",
+        "autonomy_profile": "freehand",
+        "autonomy_level": 90,
+        "budget_profile": "standard",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "request_timeout_seconds": 300,
+        "server_start_timeout": 120,
+        "max_steps": 25,
+        "max_tokens": 2048,
+        "temperature": 1.0,
+        "request_settings_applied": true,
+        "reasoning": "off",
+        "self_evaluation_enabled": false,
+        "task_total": 1,
+        "task_filter": [
+          "fix_tests"
+        ]
+      }
+    },
+    {
+      "model_key": "lfm3",
+      "run_id": "20261219-182229",
+      "records": 1,
+      "metadata": {
+        "started": "2026-12-19T18:22:30.395307+08:00",
+        "experiment_kind": "local-harness-mode-and-budget-comparison",
+        "run_id": "20261219-182229",
+        "model": "LFM3 1.7B Q4_K_M",
+        "model_sha256": "5ba1edf4bc3571bf0a093335eb5adef0685a7a4196404a3f5e425af3545857bf",
+        "runner_sha256": "69550d58f5488635a6f43ce0232e690f8d8aa0b8e3cdd5e00f302cd865d7f91a",
+        "benchmark_source_sha256": {
+          "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+          "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+          "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+        },
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+        "seed": 42,
+        "harness_mode": "jcode",
+        "autonomy_profile": "freehand",
+        "autonomy_level": 90,
+        "budget_profile": "standard",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "request_timeout_seconds": 300,
+        "server_start_timeout": 120,
+        "max_steps": 25,
+        "max_tokens": 2048,
+        "temperature": 1.0,
+        "request_settings_applied": true,
+        "reasoning": "off",
+        "self_evaluation_enabled": false,
+        "task_total": 1,
+        "task_filter": [
+          "fix_tests"
+        ]
+      }
+    },
+    {
+      "model_key": "lfm3",
+      "run_id": "20261219-182330",
+      "records": 1,
+      "metadata": {
+        "started": "2026-12-19T18:23:31.884541+08:00",
+        "experiment_kind": "local-harness-mode-and-budget-comparison",
+        "run_id": "20261219-182330",
+        "model": "LFM3 1.7B Q4_K_M",
+        "model_sha256": "5ba1edf4bc3571bf0a093335eb5adef0685a7a4196404a3f5e425af3545857bf",
+        "runner_sha256": "69550d58f5488635a6f43ce0232e690f8d8aa0b8e3cdd5e00f302cd865d7f91a",
+        "benchmark_source_sha256": {
+          "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+          "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+          "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+        },
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+        "seed": 42,
+        "harness_mode": "balanced",
+        "autonomy_profile": "freehand",
+        "autonomy_level": 90,
+        "budget_profile": "standard",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "request_timeout_seconds": 300,
+        "server_start_timeout": 120,
+        "max_steps": 25,
+        "max_tokens": 2048,
+        "temperature": 1.0,
+        "request_settings_applied": true,
+        "reasoning": "off",
+        "self_evaluation_enabled": false,
+        "task_total": 1,
+        "task_filter": [
+          "fix_tests"
+        ]
+      }
+    },
+    {
+      "model_key": "lfm3",
+      "run_id": "20261219-182432",
+      "records": 1,
+      "metadata": {
+        "started": "2026-12-19T18:24:33.963388+08:00",
+        "experiment_kind": "local-harness-mode-and-budget-comparison",
+        "run_id": "20261219-182432",
+        "model": "LFM3 1.7B Q4_K_M",
+        "model_sha256": "5ba1edf4bc3571bf0a093335eb5adef0685a7a4196404a3f5e425af3545857bf",
+        "runner_sha256": "69550d58f5488635a6f43ce0232e690f8d8aa0b8e3cdd5e00f302cd865d7f91a",
+        "benchmark_source_sha256": {
+          "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+          "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+          "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+        },
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "9b4f3a5d1558a80ce119ea13dceacb35f26dfd9f",
+        "seed": 42,
+        "harness_mode": "opencode",
+        "autonomy_profile": "freehand",
+        "autonomy_level": 90,
+        "budget_profile": "standard",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "request_timeout_seconds": 300,
+        "server_start_timeout": 120,
+        "max_steps": 25,
+        "max_tokens": 2048,
+        "temperature": 1.0,
+        "request_settings_applied": true,
+        "reasoning": "off",
+        "self_evaluation_enabled": false,
+        "task_total": 1,
+        "task_filter": [
+          "fix_tests"
+        ]
+      }
+    },
+    {
+      "model_key": "lfm3",
+      "run_id": "20261219-182601",
+      "records": 1,
+      "metadata": {
+        "started": "2026-12-19T18:26:02.446693+08:00",
+        "experiment_kind": "local-harness-mode-and-budget-comparison",
+        "run_id": "20261219-182601",
+        "model": "LFM3 1.7B Q4_K_M",
+        "model_sha256": "5ba1edf4bc3571bf0a093335eb5adef0685a7a4196404a3f5e425af3545857bf",
+        "runner_sha256": "69550d58f5488635a6f43ce0232e690f8d8aa0b8e3cdd5e00f302cd865d7f91a",
+        "benchmark_source_sha256": {
+          "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+          "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+          "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+        },
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "8e80219e22c487f4365448e29d9d17f9c7c7bef4",
+        "seed": 42,
+        "harness_mode": "deep",
+        "autonomy_profile": "freehand",
+        "autonomy_level": 90,
+        "budget_profile": "standard",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "request_timeout_seconds": 300,
+        "server_start_timeout": 120,
+        "max_steps": 25,
+        "max_tokens": 2048,
+        "temperature": 1.0,
+        "request_settings_applied": true,
+        "reasoning": "off",
+        "self_evaluation_enabled": false,
+        "task_total": 1,
+        "task_filter": [
+          "fix_tests"
+        ]
+      }
+    },
+    {
+      "model_key": "spark",
+      "run_id": "20261219-182712",
+      "records": 1,
+      "metadata": {
+        "started": "2026-12-19T18:27:14.001920+08:00",
+        "experiment_kind": "local-harness-mode-and-budget-comparison",
+        "run_id": "20261219-182712",
+        "model": "Spark X2.6 1.7B Q4_K_M",
+        "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+        "runner_sha256": "69550d58f5488635a6f43ce0232e690f8d8aa0b8e3cdd5e00f302cd865d7f91a",
+        "benchmark_source_sha256": {
+          "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+          "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+          "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+        },
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "8e80219e22c487f4365448e29d9d17f9c7c7bef4",
+        "seed": 42,
+        "harness_mode": "pi",
+        "autonomy_profile": "freehand",
+        "autonomy_level": 90,
+        "budget_profile": "standard",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "request_timeout_seconds": 300,
+        "server_start_timeout": 120,
+        "max_steps": 25,
+        "max_tokens": 2048,
+        "temperature": 1.0,
+        "request_settings_applied": true,
+        "reasoning": "off",
+        "self_evaluation_enabled": false,
+        "task_total": 1,
+        "task_filter": [
+          "fix_tests"
+        ]
+      }
+    },
+    {
+      "model_key": "spark",
+      "run_id": "20261219-182811",
+      "records": 1,
+      "metadata": {
+        "started": "2026-12-19T18:28:12.740114+08:00",
+        "experiment_kind": "local-harness-mode-and-budget-comparison",
+        "run_id": "20261219-182811",
+        "model": "Spark X2.6 1.7B Q4_K_M",
+        "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+        "runner_sha256": "69550d58f5488635a6f43ce0232e690f8d8aa0b8e3cdd5e00f302cd865d7f91a",
+        "benchmark_source_sha256": {
+          "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+          "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+          "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+        },
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "8e80219e22c487f4365448e29d9d17f9c7c7bef4",
+        "seed": 42,
+        "harness_mode": "jcode",
+        "autonomy_profile": "freehand",
+        "autonomy_level": 90,
+        "budget_profile": "standard",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "request_timeout_seconds": 300,
+        "server_start_timeout": 120,
+        "max_steps": 25,
+        "max_tokens": 2048,
+        "temperature": 1.0,
+        "request_settings_applied": true,
+        "reasoning": "off",
+        "self_evaluation_enabled": false,
+        "task_total": 1,
+        "task_filter": [
+          "fix_tests"
+        ]
+      }
+    },
+    {
+      "model_key": "spark",
+      "run_id": "20261219-182923",
+      "records": 1,
+      "metadata": {
+        "started": "2026-12-19T18:29:25.656752+08:00",
+        "experiment_kind": "local-harness-mode-and-budget-comparison",
+        "run_id": "20261219-182923",
+        "model": "Spark X2.6 1.7B Q4_K_M",
+        "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+        "runner_sha256": "69550d58f5488635a6f43ce0232e690f8d8aa0b8e3cdd5e00f302cd865d7f91a",
+        "benchmark_source_sha256": {
+          "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+          "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+          "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+        },
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "8e80219e22c487f4365448e29d9d17f9c7c7bef4",
+        "seed": 42,
+        "harness_mode": "balanced",
+        "autonomy_profile": "freehand",
+        "autonomy_level": 90,
+        "budget_profile": "standard",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "request_timeout_seconds": 300,
+        "server_start_timeout": 120,
+        "max_steps": 25,
+        "max_tokens": 2048,
+        "temperature": 1.0,
+        "request_settings_applied": true,
+        "reasoning": "off",
+        "self_evaluation_enabled": false,
+        "task_total": 1,
+        "task_filter": [
+          "fix_tests"
+        ]
+      }
+    },
+    {
+      "model_key": "spark",
+      "run_id": "20261219-183026",
+      "records": 1,
+      "metadata": {
+        "started": "2026-12-19T18:30:27.060799+08:00",
+        "experiment_kind": "local-harness-mode-and-budget-comparison",
+        "run_id": "20261219-183026",
+        "model": "Spark X2.6 1.7B Q4_K_M",
+        "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+        "runner_sha256": "69550d58f5488635a6f43ce0232e690f8d8aa0b8e3cdd5e00f302cd865d7f91a",
+        "benchmark_source_sha256": {
+          "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+          "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+          "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+        },
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "8e80219e22c487f4365448e29d9d17f9c7c7bef4",
+        "seed": 42,
+        "harness_mode": "opencode",
+        "autonomy_profile": "freehand",
+        "autonomy_level": 90,
+        "budget_profile": "standard",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "request_timeout_seconds": 300,
+        "server_start_timeout": 120,
+        "max_steps": 25,
+        "max_tokens": 2048,
+        "temperature": 1.0,
+        "request_settings_applied": true,
+        "reasoning": "off",
+        "self_evaluation_enabled": false,
+        "task_total": 1,
+        "task_filter": [
+          "fix_tests"
+        ]
+      }
+    },
+    {
+      "model_key": "spark",
+      "run_id": "20261219-183213",
+      "records": 1,
+      "metadata": {
+        "started": "2026-12-19T18:32:15.751472+08:00",
+        "experiment_kind": "local-harness-mode-and-budget-comparison",
+        "run_id": "20261219-183213",
+        "model": "Spark X2.6 1.7B Q4_K_M",
+        "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+        "runner_sha256": "69550d58f5488635a6f43ce0232e690f8d8aa0b8e3cdd5e00f302cd865d7f91a",
+        "benchmark_source_sha256": {
+          "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+          "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+          "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+        },
+        "model_server": "llama.cpp 1.1.1",
+        "openlaoke_version": "0.1.52",
+        "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+        "git_commit": "8e80219e22c487f4365448e29d9d17f9c7c7bef4",
+        "seed": 42,
+        "harness_mode": "deep",
+        "autonomy_profile": "freehand",
+        "autonomy_level": 90,
+        "budget_profile": "standard",
+        "permission_mode": "auto",
+        "context_window": 16384,
+        "timeout_seconds": 180,
+        "request_timeout_seconds": 300,
+        "server_start_timeout": 120,
+        "max_steps": 25,
+        "max_tokens": 2048,
+        "temperature": 1.0,
+        "request_settings_applied": true,
+        "reasoning": "off",
+        "self_evaluation_enabled": false,
+        "task_total": 1,
+        "task_filter": [
+          "fix_tests"
+        ]
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "model": "lfm3",
+      "harness_mode": "balanced",
+      "autonomy_profile": "freehand",
+      "budget_profile": "standard",
+      "self_eval_enabled": false,
+      "tasks": 1,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "timed_out": 0,
+      "mean_seconds": 57.6,
+      "self_evaluations": 0,
+      "self_evaluations_parsed": 0,
+      "self_eval_verifier_disagreements": 0,
+      "results": [
+        {
+          "task": "fix_tests",
+          "passed": false,
+          "verified_again": false,
+          "seconds": 57.6,
+          "timed_out": false,
+          "self_evaluation": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "model": "lfm3",
+      "harness_mode": "deep",
+      "autonomy_profile": "freehand",
+      "budget_profile": "standard",
+      "self_eval_enabled": false,
+      "tasks": 1,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "timed_out": 0,
+      "mean_seconds": 56.6,
+      "self_evaluations": 0,
+      "self_evaluations_parsed": 0,
+      "self_eval_verifier_disagreements": 0,
+      "results": [
+        {
+          "task": "fix_tests",
+          "passed": false,
+          "verified_again": false,
+          "seconds": 56.6,
+          "timed_out": false,
+          "self_evaluation": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "model": "lfm3",
+      "harness_mode": "jcode",
+      "autonomy_profile": "freehand",
+      "budget_profile": "standard",
+      "self_eval_enabled": false,
+      "tasks": 1,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "timed_out": 0,
+      "mean_seconds": 56.3,
+      "self_evaluations": 0,
+      "self_evaluations_parsed": 0,
+      "self_eval_verifier_disagreements": 0,
+      "results": [
+        {
+          "task": "fix_tests",
+          "passed": false,
+          "verified_again": false,
+          "seconds": 56.3,
+          "timed_out": false,
+          "self_evaluation": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "model": "lfm3",
+      "harness_mode": "opencode",
+      "autonomy_profile": "freehand",
+      "budget_profile": "standard",
+      "self_eval_enabled": false,
+      "tasks": 1,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "timed_out": 0,
+      "mean_seconds": 84.2,
+      "self_evaluations": 0,
+      "self_evaluations_parsed": 0,
+      "self_eval_verifier_disagreements": 0,
+      "results": [
+        {
+          "task": "fix_tests",
+          "passed": false,
+          "verified_again": false,
+          "seconds": 84.2,
+          "timed_out": false,
+          "self_evaluation": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "model": "lfm3",
+      "harness_mode": "pi",
+      "autonomy_profile": "freehand",
+      "budget_profile": "standard",
+      "self_eval_enabled": false,
+      "tasks": 1,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "timed_out": 0,
+      "mean_seconds": 56.1,
+      "self_evaluations": 0,
+      "self_evaluations_parsed": 0,
+      "self_eval_verifier_disagreements": 0,
+      "results": [
+        {
+          "task": "fix_tests",
+          "passed": false,
+          "verified_again": false,
+          "seconds": 56.1,
+          "timed_out": false,
+          "self_evaluation": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "model": "spark",
+      "harness_mode": "balanced",
+      "autonomy_profile": "freehand",
+      "budget_profile": "standard",
+      "self_eval_enabled": false,
+      "tasks": 1,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "timed_out": 0,
+      "mean_seconds": 57.0,
+      "self_evaluations": 0,
+      "self_evaluations_parsed": 0,
+      "self_eval_verifier_disagreements": 0,
+      "results": [
+        {
+          "task": "fix_tests",
+          "passed": false,
+          "verified_again": false,
+          "seconds": 57.0,
+          "timed_out": false,
+          "self_evaluation": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "model": "spark",
+      "harness_mode": "deep",
+      "autonomy_profile": "freehand",
+      "budget_profile": "standard",
+      "self_eval_enabled": false,
+      "tasks": 1,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "timed_out": 0,
+      "mean_seconds": 96.6,
+      "self_evaluations": 0,
+      "self_evaluations_parsed": 0,
+      "self_eval_verifier_disagreements": 0,
+      "results": [
+        {
+          "task": "fix_tests",
+          "passed": false,
+          "verified_again": false,
+          "seconds": 96.6,
+          "timed_out": false,
+          "self_evaluation": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "model": "spark",
+      "harness_mode": "jcode",
+      "autonomy_profile": "freehand",
+      "budget_profile": "standard",
+      "self_eval_enabled": false,
+      "tasks": 1,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "timed_out": 0,
+      "mean_seconds": 65.3,
+      "self_evaluations": 0,
+      "self_evaluations_parsed": 0,
+      "self_eval_verifier_disagreements": 0,
+      "results": [
+        {
+          "task": "fix_tests",
+          "passed": false,
+          "verified_again": false,
+          "seconds": 65.3,
+          "timed_out": false,
+          "self_evaluation": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "model": "spark",
+      "harness_mode": "opencode",
+      "autonomy_profile": "freehand",
+      "budget_profile": "standard",
+      "self_eval_enabled": false,
+      "tasks": 1,
+      "passed": 1,
+      "pass_rate": 1.0,
+      "timed_out": 0,
+      "mean_seconds": 101.6,
+      "self_evaluations": 0,
+      "self_evaluations_parsed": 0,
+      "self_eval_verifier_disagreements": 0,
+      "results": [
+        {
+          "task": "fix_tests",
+          "passed": true,
+          "verified_again": true,
+          "seconds": 101.6,
+          "timed_out": false,
+          "self_evaluation": {
+            "enabled": false
+          }
+        }
+      ]
+    },
+    {
+      "model": "spark",
+      "harness_mode": "pi",
+      "autonomy_profile": "freehand",
+      "budget_profile": "standard",
+      "self_eval_enabled": false,
+      "tasks": 1,
+      "passed": 0,
+      "pass_rate": 0.0,
+      "timed_out": 0,
+      "mean_seconds": 52.3,
+      "self_evaluations": 0,
+      "self_evaluations_parsed": 0,
+      "self_eval_verifier_disagreements": 0,
+      "results": [
+        {
+          "task": "fix_tests",
+          "passed": false,
+          "verified_again": false,
+          "seconds": 52.3,
+          "timed_out": false,
+          "self_evaluation": {
+            "enabled": false
+          }
+        }
+      ]
+    }
+  ],
   "integrity": {
     "passed": true,
     "problems": [],
-    "records": 0,
-    "artifact_hashes_checked": 0,
-    "verifiers_reexecuted": 0
+    "records": 10,
+    "artifact_hashes_checked": 20,
+    "verifiers_reexecuted": 10
   },
   "excluded_legacy_run_ids": [
     "20261219-175934",

@@ -1012,7 +1012,7 @@ class REPL:
 
     def _local_tool_round_limit(self) -> int:
         size = self._guard.model_size if self._guard else "small"
-        return {"tiny": 6, "small": 8, "medium": 10, "large": 12}.get(size, 8)
+        return {"tiny": 10, "small": 12, "medium": 14, "large": 16}.get(size, 12)
 
     def _request_local_finalize(self, messages: list[Any]) -> None:
         from openlaoke.core.small_model_optimizations import LOCAL_FINALIZE_PROMPT
@@ -1804,7 +1804,11 @@ class REPL:
                         if quality_msg:
                             messages.append({"role": "user", "content": quality_msg})
 
-                    if content_text and not tool_uses and "<tool_call>" in content_text:
+                    if (
+                        content_text
+                        and not tool_uses
+                        and ("<tool_call>" in content_text or "<function=" in content_text)
+                    ):
                         parsed_tool_uses = self._parse_inline_tool_calls(content_text)
                         if parsed_tool_uses:
                             if self._guard:

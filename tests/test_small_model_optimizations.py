@@ -315,7 +315,12 @@ def test_error_compression_without_error_keywords_falls_back_to_file_lines() -> 
 
 @pytest.mark.parametrize(
     "size,expected",
-    [("tiny", (12, 4, 15)), ("small", (20, 6, 25)), ("medium", (30, 8, 40)), ("large", (50, 12, 60))],
+    [
+        ("tiny", (12, 4, 15)),
+        ("small", (20, 6, 25)),
+        ("medium", (30, 8, 40)),
+        ("large", (50, 12, 60)),
+    ],
 )
 def test_guard_limits_follow_the_model_size(size: str, expected) -> None:
     guard = SmallModelGuard(model_size=size)
@@ -356,6 +361,8 @@ def test_guard_flags_empty_and_tiny_responses() -> None:
     guard = SmallModelGuard()
     assert "empty" in guard.check_after_api_call("", 0)
     assert "empty" in guard.check_after_api_call("   ", 0)
+    assert guard.check_after_api_call("", 1) is None
+    assert guard.check_after_api_call("   ", 2) is None
     short = guard.check_after_api_call("ok", 0)
     assert short is not None and "too short" in short
     # The same short text is fine when a tool was used.
@@ -464,8 +471,17 @@ def validator() -> ToolCallValidator:
         FakeRegistry(
             [
                 FakeTool("Read", READ_SCHEMA),
-                FakeTool("Write", {"type": "object", "properties": {"file_path": {}, "content": {}}}),
-                FakeTool("Bash", {"type": "object", "properties": {"command": {}}, "required": ["command"]}),
+                FakeTool(
+                    "Write", {"type": "object", "properties": {"file_path": {}, "content": {}}}
+                ),
+                FakeTool(
+                    "Bash",
+                    {
+                        "type": "object",
+                        "properties": {"command": {}, "justification": {}},
+                        "required": ["command"],
+                    },
+                ),
             ]
         )
     )
@@ -515,6 +531,19 @@ def test_validate_lowercases_keys_that_already_match(validator) -> None:
     _, params, hint = validator.validate("Read", {"File_Path": "a.py"})
     assert params == {"file_path": "a.py"}
     assert hint is None
+
+
+def test_validate_maps_description_to_a_schema_justification(validator) -> None:
+    _, params, hint = validator.validate(
+        "Bash", {"command": "python3 -m pytest -q", "description": "run tests"}
+    )
+    assert params["justification"] == "run tests"
+    assert "Corrected parameter 'description' to 'justification'" in hint
+
+    _, read_params, read_hint = validator.validate("Read", {"description": "a.py"})
+    assert read_params == {"description": "a.py"}
+    assert "justification" not in read_params
+    assert "Unknown parameter 'description' for Read" in read_hint
 
 
 def test_validate_reports_missing_required_parameters(validator) -> None:

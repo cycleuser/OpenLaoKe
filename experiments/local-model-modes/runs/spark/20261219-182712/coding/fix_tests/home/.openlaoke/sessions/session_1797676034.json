@@ -1,0 +1,88 @@
+{
+  "version": 2,
+  "created_at": 1797676034.6333702,
+  "session_id": "session_1797676034",
+  "cwd": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/local-model-modes/runs/spark/20261219-182712/coding/fix_tests/work",
+  "model": "spark-2.6-1.7b-q4",
+  "session_config": {
+    "model": "spark-2.6-1.7b-q4",
+    "max_tokens": 2048,
+    "temperature": 1.0,
+    "top_p": 1.0,
+    "thinking_budget": 0,
+    "reasoning_effort": "low"
+  },
+  "messages": [
+    {
+      "role": "user",
+      "timestamp": 1797676034.6333702,
+      "type": "user",
+      "content": "calc.py has three bugs and test_calc.py describes the expected behavior. Run `python3 -m pytest -q` to see the failures, fix calc.py, and run the suite again until all three tests pass. Do not modify test_calc.py.",
+      "images": []
+    }
+  ],
+  "tasks": {
+    "b_c84ddf1d": {
+      "id": "b_c84ddf1d",
+      "type": "local_bash",
+      "status": "completed",
+      "description": "ls -la",
+      "tool_use_id": "qF5mLKzW87BYpIdBsA4ZGxjrbzoYRLrU",
+      "start_time": 1797676045.6132522,
+      "end_time": 1797676045.641978,
+      "total_paused_ms": 0.0,
+      "output_file": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/local-model-modes/runs/spark/20261219-182712/coding/fix_tests/home/.openlaoke/task_outputs/b_c84ddf1d.log",
+      "output_offset": 259,
+      "notified": false,
+      "exit_code": 0,
+      "slug": "",
+      "verification_status": "unverified",
+      "provenance_file": ""
+    },
+    "b_91bf8c2d": {
+      "id": "b_91bf8c2d",
+      "type": "local_bash",
+      "status": "completed",
+      "description": "python3 -m pytest -q 2>&1; echo \"EXIT: $?\"",
+      "tool_use_id": "He5nENP5CuiEXYHIpIUZQLZogRFakZiK",
+      "start_time": 1797676055.4395149,
+      "end_time": 1797676057.88241,
+      "total_paused_ms": 0.0,
+      "output_file": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/local-model-modes/runs/spark/20261219-182712/coding/fix_tests/home/.openlaoke/task_outputs/b_91bf8c2d.log",
+      "output_offset": 1141,
+      "notified": false,
+      "exit_code": 0,
+      "slug": "",
+      "verification_status": "unverified",
+      "provenance_file": ""
+    }
+  },
+  "token_usage": {
+    "input_tokens": 13666,
+    "output_tokens": 259,
+    "cache_read_tokens": 10105,
+    "cache_creation_tokens": 0
+  },
+  "cost_info": {
+    "input_cost": 0.0,
+    "output_cost": 0.0,
+    "cache_read_cost": 0.0,
+    "cache_creation_cost": 0.0
+  },
+  "insomnia_mode": false,
+  "insomnia_task_queue": [],
+  "insomnia_max_iterations": 1000,
+  "insomnia_max_retries": 8,
+  "insomnia_max_cost": 10.0,
+  "insomnia_artifact_hours": 3.0,
+  "insomnia_auto_accept": true,
+  "insomnia_log_path": null,
+  "guard_state": {},
+  "compact_state": {
+    "model_window": 8192
+  },
+  "todo": {},
+  "risk_events": [],
+  "edit_stats": {},
+  "tool_call_counts": {}
+}

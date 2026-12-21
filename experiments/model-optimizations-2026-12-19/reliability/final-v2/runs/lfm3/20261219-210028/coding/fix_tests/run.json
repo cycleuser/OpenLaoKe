@@ -1,0 +1,56 @@
+{
+  "timestamp": "2026-12-19T21:03:33.030821+08:00",
+  "model": "LFM3 1.7B Q8_0 reasoning + recommended sampling",
+  "model_key": "lfm3",
+  "model_sha256": "8f6b24182258205e9e01e21f1f24a1f208c1e8115578825d202ce39976af20b6",
+  "harness": "OpenLaoKe",
+  "harness_mode": "deep",
+  "autonomy_profile": "freehand",
+  "autonomy_level": 90,
+  "budget_profile": "standard",
+  "timeout_seconds": 180,
+  "request_timeout_seconds": 300,
+  "max_steps": 25,
+  "max_tokens": 2048,
+  "temperature": 0.1,
+  "top_k": 50,
+  "repeat_penalty": 1.1,
+  "flash_attn": null,
+  "cache_type_k": null,
+  "cache_type_v": null,
+  "reasoning_budget": null,
+  "reasoning_effort": null,
+  "optimization_profile": "lfm3-q8-reasoning-recommended",
+  "request_settings_applied": true,
+  "model_path": "/Users/fred/models/LFM3-1.7B-GGUF/LFM3-1.7B-Q8_0.gguf",
+  "context_window": 16384,
+  "reasoning": "on",
+  "self_evaluation": {
+    "enabled": false
+  },
+  "permission_mode": "auto",
+  "seed": 42,
+  "category": "coding",
+  "task": "fix_tests",
+  "exit_code": null,
+  "timed_out": true,
+  "seconds": 180.0,
+  "passed": false,
+  "verified": false,
+  "verifier_detail": "e 10 = clamp(-3, 1, 10)\n\ntest_calc.py:14: AssertionError\n=========================== short test summary info ============================\nFAILED test_calc.py::test_add - assert -1 == 5\nFAILED test_calc.py::test_mean - assert 3.0 == 4\nFAILED test_calc.py::test_clamp - assert 10 == 1\n3 failed in 0.13s",
+  "artifacts": [
+    {
+      "path": "calc.py",
+      "sha256": "c27f07ada8d7cd14fbf3f01b731fed1e4c9fdbfe9187da83fb19b0860e189a77",
+      "size_bytes": 313
+    },
+    {
+      "path": "test_calc.py",
+      "sha256": "8c6424c9eede28c73d131fe1956638a7450442bb8d069a0c0c062987be1fd504",
+      "size_bytes": 248
+    }
+  ],
+  "stdout_tail": "I'll start by exploring the workspace to find calc.py and test_calc.py.         \nLet me read both files.                                                         \nNow let me run the test suite to see the failures.                              \nThe bash tool requires justification for commands that need one. Let me retry   \nwith justification.                                                             \n",
+  "stderr_tail": "",
+  "work_dir": "/Users/fred/Documents/GitHub/cycleuser/OpenLaoKe/experiments/model-optimizations-2026-12-19/reliability/final-v2/runs/lfm3/20261219-210028/coding/fix_tests/work"
+}

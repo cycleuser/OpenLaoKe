@@ -157,20 +157,24 @@ def test_json_arguments_may_arrive_as_a_string_or_as_a_function_object() -> None
 
 
 def test_json_arguments_that_are_not_json_become_empty_input() -> None:
-    _, calls = parse_text_tool_calls('<tool_call>{"name": "Read", "arguments": "{oops"}</tool_call>')
+    _, calls = parse_text_tool_calls(
+        '<tool_call>{"name": "Read", "arguments": "{oops"}</tool_call>'
+    )
 
     assert calls[0].name == "Read"
     assert calls[0].input == {}
 
 
 def test_non_dict_arguments_are_dropped() -> None:
-    _, calls = parse_text_tool_calls('<tool_call>{"name": "Read", "arguments": "just text"}</tool_call>')
+    _, calls = parse_text_tool_calls(
+        '<tool_call>{"name": "Read", "arguments": "just text"}</tool_call>'
+    )
 
     assert calls[0].input == {}
 
 
 def test_a_bare_function_block_is_parsed_without_the_wrapper() -> None:
-    text = 'Reading now.\n<function=Read><parameter=file_path>a.py</parameter></function>'
+    text = "Reading now.\n<function=Read><parameter=file_path>a.py</parameter></function>"
 
     cleaned, calls = parse_text_tool_calls(text)
 
@@ -231,7 +235,7 @@ def test_parameter_values_are_coerced_by_shape() -> None:
         "<parameter=file_path>a.txt</parameter>"
         "<parameter=flag>false</parameter>"
         "<parameter=empty>none</parameter>"
-        "<parameter=obj>{\"a\": 1}</parameter>"
+        '<parameter=obj>{"a": 1}</parameter>'
         "<parameter=broken>{oops</parameter>"
         "<parameter=ratio>0.5</parameter>"
         "</function></tool_call>"
@@ -253,3 +257,61 @@ def test_an_argtag_body_without_a_name_is_rejected() -> None:
     from openlaoke.core.text_tool_calls import _parse_argtag_block
 
     assert _parse_argtag_block("<arg_key>a</arg_key><arg_value>1</arg_value>") == []
+
+
+def test_parses_lfm3_parameters_without_closing_tags() -> None:
+    text = (
+        "Let me fix mean.\n"
+        "<tool_call>\n"
+        "<function=Edit>\n"
+        "<parameter=file_path>\ncalc.py\n"
+        "<parameter=old_text>\nreturn total / (len(values) + 1)\n"
+        "<parameter=new_text>\nreturn total / len(values)\n"
+        "<parameter=intent>\nfix mean\n"
+        "</tool_call>"
+    )
+    clean, calls = parse_text_tool_calls(text)
+    assert clean == "Let me fix mean."
+    assert len(calls) == 1
+    assert calls[0].name == "Edit"
+    assert calls[0].input == {
+        "file_path": "calc.py",
+        "old_text": "return total / (len(values) + 1)",
+        "new_text": "return total / len(values)",
+        "intent": "fix mean",
+    }
+
+
+def test_parses_lfm3_unterminated_block() -> None:
+    text = (
+        "Running tests.\n"
+        "<tool_call>\n"
+        "<function=Bash>\n"
+        "<parameter=command>\npython3 -m pytest -q\n"
+        "<parameter=intent>\nverify\n"
+    )
+    clean, calls = parse_text_tool_calls(text)
+    assert "tool_call" not in clean
+    assert len(calls) == 1
+    assert calls[0].name == "Bash"
+    assert calls[0].input == {"command": "python3 -m pytest -q", "intent": "verify"}
+
+
+def test_parses_mixed_complete_and_unclosed_lfm3_blocks() -> None:
+    text = (
+        "<tool_call><function=Read><parameter=file_path>a.py</parameter>"
+        "</function></tool_call>\n"
+        "<tool_call><function=Edit><parameter=file_path>b.py\n"
+        "<parameter=old_text>old\n<parameter=new_text>new\n</tool_call>"
+    )
+    clean, calls = parse_text_tool_calls(text)
+    assert clean == ""
+    assert [call.name for call in calls] == ["Read", "Edit"]
+    assert calls[1].input == {"file_path": "b.py", "old_text": "old", "new_text": "new"}
+
+
+def test_lfm3_block_without_parameters_or_closing_tag_is_rejected() -> None:
+    text = "<tool_call><function=Edit></tool_call>"
+    clean, calls = parse_text_tool_calls(text)
+    assert calls == []
+    assert clean == text

@@ -37,6 +37,8 @@ _FUNCTION = re.compile(r"<function=([^>\n]+)>\s*(.*?)\s*</function>", re.DOTALL)
 _PARAMETER = re.compile(r"<parameter=([^>\n]+)>\s*(.*?)\s*</parameter>", re.DOTALL)
 # Some runtimes strip the wrapper and leave a bare <function=...> block.
 _BARE_FUNCTION = re.compile(r"<function=([^>\n]+)>\s*(.*?)\s*</function>", re.DOTALL)
+_FUNCTION_OPEN = re.compile(r"<function=([^>\n]+)>", re.DOTALL)
+_PARAMETER_OPEN = re.compile(r"<parameter=([^>\n]+)>", re.DOTALL)
 
 # GLM / Spark / LFM2 dialect: Name<arg_key>k</arg_key><arg_value>v</arg_value>
 _NAME = r"[A-Za-z_][A-Za-z0-9_.-]*"
@@ -95,21 +97,68 @@ def _parse_json_block(body: str) -> ToolUseBlock | None:
     )
 
 
+def _parse_function_arguments(segment: str) -> dict[str, Any]:
+    arguments: dict[str, Any] = {}
+    opens = list(_PARAMETER_OPEN.finditer(segment))
+    for index, match in enumerate(opens):
+        key = match.group(1).strip()
+        if not key:
+            continue
+        value_end = opens[index + 1].start() if index + 1 < len(opens) else len(segment)
+        value = re.sub(r"\s*</parameter>\s*$", "", segment[match.end() : value_end])
+        arguments[key] = _coerce(value)
+    return arguments
+
+
 def _parse_xml_block(body: str) -> list[ToolUseBlock]:
-    matches = _FUNCTION.findall(body)
-    calls: list[ToolUseBlock] = []
-    for name, inner in matches:
-        arguments: dict[str, Any] = {}
-        for key, value in _PARAMETER.findall(inner):
-            arguments[key.strip()] = _coerce(value)
+    calls: list[tuple[int, ToolUseBlock]] = []
+    matches = list(_FUNCTION.finditer(body))
+    covered: list[tuple[int, int]] = []
+    for match in matches:
+        name = match.group(1).strip()
+        if not name:
+            continue
+        arguments = _parse_function_arguments(match.group(2))
         calls.append(
-            ToolUseBlock(
-                id=f"call_{uuid.uuid4().hex[:12]}",
-                name=name.strip(),
-                input=arguments,
+            (
+                match.start(),
+                ToolUseBlock(
+                    id=f"call_{uuid.uuid4().hex[:12]}",
+                    name=name,
+                    input=arguments,
+                ),
             )
         )
-    return calls
+        covered.append(match.span())
+    uncovered = [
+        match
+        for match in _FUNCTION_OPEN.finditer(body)
+        if not any(start <= match.start() < end for start, end in covered)
+    ]
+    for index, match in enumerate(uncovered):
+        name = match.group(1).strip()
+        if not name:
+            continue
+        segment_end = uncovered[index + 1].start() if index + 1 < len(uncovered) else len(body)
+        segment = body[match.end() : segment_end]
+        has_close = "</function>" in segment
+        closing = segment.find("</function>")
+        if closing != -1:
+            segment = segment[:closing]
+        arguments = _parse_function_arguments(segment)
+        if arguments or has_close:
+            calls.append(
+                (
+                    match.start(),
+                    ToolUseBlock(
+                        id=f"call_{uuid.uuid4().hex[:12]}",
+                        name=name,
+                        input=arguments,
+                    ),
+                )
+            )
+    calls.sort(key=lambda item: item[0])
+    return [call for _position, call in calls]
 
 
 def _parse_argtag_block(body: str) -> list[ToolUseBlock]:
@@ -162,7 +211,7 @@ def parse_text_tool_calls(text: str) -> tuple[str, list[ToolUseBlock]]:
     # closing tag often enough that throwing the call away wastes a whole turn.
     if not calls:
         for match in _TRAILING_BLOCK.finditer(text):
-            parsed = _parse_argtag_block(match.group(1))
+            parsed = _parse_argtag_block(match.group(1)) or _parse_xml_block(match.group(1))
             if parsed:
                 calls.extend(parsed)
                 spans.append(match.span())

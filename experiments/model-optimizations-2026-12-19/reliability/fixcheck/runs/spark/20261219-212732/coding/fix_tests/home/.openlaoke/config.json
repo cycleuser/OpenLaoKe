@@ -1,0 +1,24 @@
+{
+  "first_run": false,
+  "mode": "opencode",
+  "autonomy_profile": "freehand",
+  "autonomy_level": 90,
+  "providers": {
+    "active_provider": "bench_local",
+    "active_model": "spark-2.6-1.7b-q4",
+    "providers": {
+      "bench_local": {
+        "provider_type": "openai_compatible",
+        "api_key": "",
+        "base_url": "http://127.0.0.1:19421/v1",
+        "default_model": "spark-2.6-1.7b-q4",
+        "models": [
+          "spark-2.6-1.7b-q4"
+        ],
+        "enabled": true,
+        "is_local": true,
+        "local_reasoning_effort": "low"
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "passed": true,
+  "source": "/Users/fred/models/Spark-X2.6-1.7B-GGUF/Spark-X2.6-1.7B-Q4_K_M.gguf",
+  "source_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+  "optimized": "/Users/fred/models/Spark-X2.6-1.7B-GGUF/Spark-X2.6-1.7B-noloop-headrow-Q4_K_M.gguf",
+  "optimized_sha256": "961212b2bc80407f922af9b8241065af2e8be5105f633cb9c3c48f10f20d4284",
+  "bytes_compared": 1768720512,
+  "tensor": "output.weight",
+  "tensor_shape": [
+    2048,
+    131072
+  ],
+  "tensor_quantization": "Q8_0",
+  "edited_row": 4,
+  "edited_row_byte_offset": 5393024,
+  "edited_row_bytes": 2176,
+  "changed_bytes_in_target_row": 1973,
+  "changed_bytes_outside_target_row": 0
+}

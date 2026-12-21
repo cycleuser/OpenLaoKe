@@ -254,6 +254,7 @@ def write_config(home: Path, model: dict[str, Any], port: int, settings: dict[st
                     "models": [model["alias"]],
                     "enabled": True,
                     "is_local": True,
+                    "local_reasoning_effort": settings["reasoning_effort"] or "",
                 }
             },
         },
@@ -316,6 +317,8 @@ def run_task(
     ]
     if settings["autonomy"] == "tunable":
         command.extend(["--autonomy-level", str(settings["autonomy_level"])])
+    if settings["reasoning_effort"] is not None:
+        command.extend(["--reasoning-effort", settings["reasoning_effort"]])
     started = time.monotonic()
     stdout = ""
     stderr = ""
@@ -386,7 +389,16 @@ def run_task(
         "max_steps": settings["max_steps"],
         "max_tokens": settings["max_tokens"],
         "temperature": settings["temperature"],
+        "top_k": settings["top_k"],
+        "repeat_penalty": settings["repeat_penalty"],
+        "flash_attn": settings["flash_attn"],
+        "cache_type_k": settings["cache_type_k"],
+        "cache_type_v": settings["cache_type_v"],
+        "reasoning_budget": settings["reasoning_budget"],
+        "reasoning_effort": settings["reasoning_effort"],
+        "optimization_profile": settings["optimization_profile"],
         "request_settings_applied": True,
+        "model_path": str(model["path"]),
         "context_window": settings["context_window"],
         "reasoning": settings["reasoning"],
         "self_evaluation": self_evaluation,
@@ -419,6 +431,9 @@ def run_task(
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", choices=sorted(MODELS), required=True)
+    parser.add_argument("--model-file", type=Path)
+    parser.add_argument("--model-label")
+    parser.add_argument("--optimization-profile", default="baseline")
     parser.add_argument("--budget", choices=sorted(BUDGETS), default="standard")
     parser.add_argument("--timeout", type=int)
     parser.add_argument("--request-timeout", type=int)
@@ -427,6 +442,13 @@ def main() -> int:
     parser.add_argument("--max-tokens", type=int)
     parser.add_argument("--context-window", type=int)
     parser.add_argument("--temperature", type=float, default=1.0)
+    parser.add_argument("--reasoning-budget", type=int)
+    parser.add_argument("--reasoning-effort", choices=("none", "minimal", "low", "medium", "high"))
+    parser.add_argument("--top-k", type=int)
+    parser.add_argument("--repeat-penalty", type=float)
+    parser.add_argument("--flash-attn", choices=("auto", "on", "off"))
+    parser.add_argument("--cache-type-k", choices=("f16", "q8_0", "q4_0"))
+    parser.add_argument("--cache-type-v", choices=("f16", "q8_0", "q4_0"))
     parser.add_argument("--mode", choices=HARNESS_MODES, default="balanced")
     parser.add_argument("--autonomy", choices=AUTONOMY_PROFILES, default="freehand")
     parser.add_argument("--autonomy-level", type=int, default=90)
@@ -460,6 +482,14 @@ def main() -> int:
             args.context_window if args.context_window is not None else budget["context_window"]
         ),
         "temperature": args.temperature,
+        "reasoning_budget": args.reasoning_budget,
+        "reasoning_effort": args.reasoning_effort,
+        "top_k": args.top_k,
+        "repeat_penalty": args.repeat_penalty,
+        "flash_attn": args.flash_attn,
+        "cache_type_k": args.cache_type_k,
+        "cache_type_v": args.cache_type_v,
+        "optimization_profile": args.optimization_profile,
         "mode": args.mode,
         "autonomy": args.autonomy,
         "autonomy_level": args.autonomy_level,
@@ -487,8 +517,20 @@ def main() -> int:
         parser.error("--autonomy-level must be between 0 and 100")
     if not math.isfinite(settings["temperature"]) or not 0.0 <= settings["temperature"] <= 2.0:
         parser.error("--temperature must be between 0 and 2")
+    if settings["top_k"] is not None and settings["top_k"] < 0:
+        parser.error("--top-k must be non-negative (0 disables top-k)")
+    if settings["reasoning_budget"] is not None and settings["reasoning_budget"] < 0:
+        parser.error("--reasoning-budget must be non-negative")
+    if settings["repeat_penalty"] is not None and (
+        not math.isfinite(settings["repeat_penalty"]) or settings["repeat_penalty"] <= 0
+    ):
+        parser.error("--repeat-penalty must be positive and finite")
     output_dir = args.output_dir.expanduser().resolve()
-    model = MODELS[args.model]
+    model = dict(MODELS[args.model])
+    if args.model_file is not None:
+        model["path"] = args.model_file.expanduser().resolve()
+    if args.model_label:
+        model["label"] = args.model_label
     if not model["path"].is_file():
         raise FileNotFoundError(model["path"])
     model_hash = sha256(model["path"])
@@ -529,6 +571,16 @@ def main() -> int:
         "--seed",
         str(args.seed),
     ]
+    for option, value in (
+        ("--flash-attn", settings["flash_attn"]),
+        ("--top-k", settings["top_k"]),
+        ("--repeat-penalty", settings["repeat_penalty"]),
+        ("--cache-type-k", settings["cache_type_k"]),
+        ("--cache-type-v", settings["cache_type_v"]),
+        ("--reasoning-budget", settings["reasoning_budget"]),
+    ):
+        if value is not None:
+            command.extend([option, str(value)])
     log_handle = log_path.open("w", encoding="utf-8")
     server = subprocess.Popen(
         command,
@@ -551,9 +603,10 @@ def main() -> int:
         ).stdout.strip()
         metadata = {
             "started": datetime.now().astimezone().isoformat(),
-            "experiment_kind": "local-harness-mode-and-budget-comparison",
+            "experiment_kind": "model-optimization-verifier-matrix",
             "run_id": run_id,
             "model": model["label"],
+            "model_path": str(model["path"]),
             "model_sha256": model_hash,
             "runner_sha256": sha256(Path(__file__)),
             "benchmark_source_sha256": {
@@ -581,6 +634,14 @@ def main() -> int:
             "max_steps": settings["max_steps"],
             "max_tokens": settings["max_tokens"],
             "temperature": settings["temperature"],
+            "top_k": settings["top_k"],
+            "repeat_penalty": settings["repeat_penalty"],
+            "flash_attn": settings["flash_attn"],
+            "cache_type_k": settings["cache_type_k"],
+            "cache_type_v": settings["cache_type_v"],
+            "reasoning_budget": settings["reasoning_budget"],
+            "reasoning_effort": settings["reasoning_effort"],
+            "optimization_profile": settings["optimization_profile"],
             "request_settings_applied": True,
             "reasoning": settings["reasoning"],
             "self_evaluation_enabled": settings["self_eval"],

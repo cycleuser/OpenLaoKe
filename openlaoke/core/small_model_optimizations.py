@@ -380,19 +380,26 @@ class SmallModelGuard:
         return None
 
     def check_after_api_call(self, content: str, tool_count: int) -> str | None:
-        content_hash = hashlib.sha256((content or "").strip()[:200].encode()).hexdigest()
-        if content_hash == self.last_response_hash:
-            self.response_repeat_count += 1
-            if self.response_repeat_count >= self.max_response_repeats:
-                return (
-                    "You have repeated the same response. The task is not progressing. "
-                    "Either take a different approach with tools, or state that you cannot complete the task."
-                )
+        stripped = (content or "").strip()
+        if stripped:
+            content_hash = hashlib.sha256(stripped[:200].encode()).hexdigest()
+            if content_hash == self.last_response_hash:
+                self.response_repeat_count += 1
+                if self.response_repeat_count >= self.max_response_repeats:
+                    return (
+                        "You have repeated the same response. The task is not progressing. "
+                        "Either take a different approach with tools, or state that you cannot complete the task."
+                    )
+            else:
+                self.last_response_hash = content_hash
+                self.response_repeat_count = 0
         else:
-            self.last_response_hash = content_hash
+            self.last_response_hash = ""
             self.response_repeat_count = 0
 
-        if not content or not content.strip():
+        if not stripped:
+            if tool_count > 0:
+                return None
             return "Your response was empty. Provide text or use tools."
 
         if len(content.strip()) < 3 and tool_count == 0:
@@ -500,6 +507,10 @@ class ToolCallValidator:
             "url": "url",
             "link": "url",
             "address": "url",
+            "description": "justification",
+            "reason": "justification",
+            "why": "justification",
+            "justify": "justification",
         }
     )
 
@@ -539,7 +550,9 @@ class ToolCallValidator:
             if key_lower in schema_props:
                 new_params[key_lower] = val
                 mapped_keys.add(key_lower)
-            elif key_lower in self._param_aliases:
+            elif key_lower in self._param_aliases and (
+                not schema_props or self._param_aliases[key_lower] in schema_props
+            ):
                 canonical = self._param_aliases[key_lower]
                 new_params[canonical] = val
                 mapped_keys.add(canonical)

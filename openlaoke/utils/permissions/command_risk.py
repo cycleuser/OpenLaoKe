@@ -239,6 +239,7 @@ FETCH_PREFIX_FLAGS = {
 }
 
 SAFE_TEST_PREFIXES = ("pytest", "python -m pytest", "mypy", "ruff", "black", "isort", "python -m ")
+SAFE_TEST_MODULES = frozenset({"pytest", "unittest", "mypy", "ruff", "black", "isort"})
 INTERPRETERS = {
     "bash",
     "bun",
@@ -446,6 +447,8 @@ def _is_safe_segment(tokens: list[str], workdir: str) -> bool:
     if _is_interpreter(base) and len(tokens) > 1:
         joined = " ".join(tokens)
         if joined.startswith(SAFE_TEST_PREFIXES):
+            return True
+        if len(tokens) > 2 and tokens[1] == "-m" and tokens[2] in SAFE_TEST_MODULES:
             return True
         return _is_local_script(tokens, workdir)
     return base in {"pytest"}

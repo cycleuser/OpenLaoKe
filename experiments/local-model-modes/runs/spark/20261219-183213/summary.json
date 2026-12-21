@@ -1,0 +1,69 @@
+{
+  "metadata": {
+    "started": "2026-12-19T18:32:15.751472+08:00",
+    "experiment_kind": "local-harness-mode-and-budget-comparison",
+    "run_id": "20261219-183213",
+    "model": "Spark X2.6 1.7B Q4_K_M",
+    "model_sha256": "7abd9859c10924be3c583945456fa9b25d0569484876105a7b7376f7938fffb7",
+    "runner_sha256": "69550d58f5488635a6f43ce0232e690f8d8aa0b8e3cdd5e00f302cd865d7f91a",
+    "benchmark_source_sha256": {
+      "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+      "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+      "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+    },
+    "model_server": "llama.cpp 1.1.1",
+    "openlaoke_version": "0.1.52",
+    "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+    "git_commit": "8e80219e22c487f4365448e29d9d17f9c7c7bef4",
+    "seed": 42,
+    "harness_mode": "deep",
+    "autonomy_profile": "freehand",
+    "autonomy_level": 90,
+    "budget_profile": "standard",
+    "permission_mode": "auto",
+    "context_window": 16384,
+    "timeout_seconds": 180,
+    "request_timeout_seconds": 300,
+    "server_start_timeout": 120,
+    "max_steps": 25,
+    "max_tokens": 2048,
+    "temperature": 1.0,
+    "request_settings_applied": true,
+    "reasoning": "off",
+    "self_evaluation_enabled": false,
+    "task_total": 1,
+    "task_filter": [
+      "fix_tests"
+    ]
+  },
+  "passed": 0,
+  "total": 1,
+  "pass_rate": 0.0,
+  "by_category": {
+    "coding": {
+      "passed": 0,
+      "total": 1,
+      "pass_rate": 0.0
+    },
+    "daily": {
+      "passed": 0,
+      "total": 0,
+      "pass_rate": 0
+    }
+  },
+  "timed_out": 0,
+  "results": [
+    {
+      "category": "coding",
+      "task": "fix_tests",
+      "passed": false,
+      "verified": false,
+      "timed_out": false,
+      "seconds": 96.6,
+      "verifier_detail": " 10) == 5\n>       assert clamp(-3, 1, 10) == 1\nE       assert 10 == 1\nE        +  where 10 = clamp(-3, 1, 10)\n\ntest_calc.py:14: AssertionError\n=========================== short test summary info ============================\nFAILED test_calc.py::test_clamp - assert 10 == 1\n1 failed, 2 passed in 0.14s",
+      "self_evaluation": {
+        "enabled": false
+      }
+    }
+  ]
+}

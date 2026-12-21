@@ -311,6 +311,10 @@ def test_verified_artifact_forces_a_final_text_turn() -> None:
 def test_verification_helper_requires_a_runner_and_the_written_file() -> None:
     assert verifies_artifact("python answer.py", {"answer.py"})
     assert verifies_artifact("cd /tmp && python3 answer.py", {"answer.py"})
+    assert verifies_artifact("python3 -m pytest -q", {"calc.py"})
+    assert verifies_artifact("cd /tmp && pytest test_calc.py", {"calc.py"})
+    assert verifies_artifact("python3 -m unittest discover", {"calc.py"})
+    assert not verifies_artifact("pytest --version", {"calc.py"})
     assert not verifies_artifact("cat answer.py", {"answer.py"})
     assert not verifies_artifact("rm answer.py", {"answer.py"})
     assert not verifies_artifact("python answer.py", set())
@@ -599,7 +603,7 @@ def test_a_local_model_stops_calling_tools_after_its_round_budget() -> None:
             usage(),
             None,
         )
-        for i in range(6)
+        for i in range(10)
     ]
     script.append((response("final"), usage(), None))
     api = _local_api(script)
@@ -610,10 +614,10 @@ def test_a_local_model_stops_calling_tools_after_its_round_budget() -> None:
             registry=registry_with(tool),
             system_prompt="sys",
             messages=[{"role": "user", "content": "go"}],
-            policy=EnginePolicy(max_iterations=10, tools=[{"name": "Ping"}]),
+            policy=EnginePolicy(max_iterations=15, tools=[{"name": "Ping"}]),
             model="lfm3-1.7b-q4",
         )
     )
     assert result.stop_reason == STOP_DONE
     assert result.text == "final"
-    assert api.calls[6]["tools"] is None
+    assert api.calls[10]["tools"] is None

@@ -1,0 +1,78 @@
+{
+  "metadata": {
+    "started": "2026-12-19T22:12:31.657513+08:00",
+    "experiment_kind": "model-optimization-verifier-matrix",
+    "run_id": "20261219-221230",
+    "model": "Spark X2.6 1.7B Q4_K_M head-row edit reasoning low",
+    "model_path": "/Users/fred/models/Spark-X2.6-1.7B-GGUF/Spark-X2.6-1.7B-noloop-headrow-Q4_K_M.gguf",
+    "model_sha256": "961212b2bc80407f922af9b8241065af2e8be5105f633cb9c3c48f10f20d4284",
+    "runner_sha256": "963f3e515f428217d078e373e450bd8072948dc586c9e72069bc853d1146a5c1",
+    "benchmark_source_sha256": {
+      "bench/sota_matrix.py": "fe96194a2e40d0f83c2d80597ae2a1d7621c27b17f486de9e5824f1c1542d1fe",
+      "bench/daily_matrix.py": "db4cb1c3d1695a3231a6d95941bc1fc547c3d03bc438bd5dd2b0cfc1c28c2e4d",
+      "bench/suite.py": "b609f16d76828a595d5ef0468e4a57f88efee8601bbb3de6a70f55e0e6007ddb"
+    },
+    "model_server": "llama.cpp 1.1.1",
+    "openlaoke_version": "0.1.52",
+    "python_version": "3.14.11 | packaged by conda-forge | (main, Dec  9 2026, 01:00:40) [Clang 21.1.8 ]",
+    "git_commit": "8e80219e22c487f4365448e29d9d17f9c7c7bef4",
+    "seed": 42,
+    "harness_mode": "balanced",
+    "autonomy_profile": "freehand",
+    "autonomy_level": 90,
+    "budget_profile": "standard",
+    "permission_mode": "auto",
+    "context_window": 16384,
+    "timeout_seconds": 180,
+    "request_timeout_seconds": 300,
+    "server_start_timeout": 120,
+    "max_steps": 25,
+    "max_tokens": 2048,
+    "temperature": 1.0,
+    "top_k": 0,
+    "repeat_penalty": null,
+    "flash_attn": null,
+    "cache_type_k": null,
+    "cache_type_v": null,
+    "reasoning_budget": null,
+    "reasoning_effort": "low",
+    "optimization_profile": "spark-1.7b-head-row-reasoning-low",
+    "request_settings_applied": true,
+    "reasoning": "on",
+    "self_evaluation_enabled": false,
+    "task_total": 1,
+    "task_filter": [
+      "fix_tests"
+    ]
+  },
+  "passed": 1,
+  "total": 1,
+  "pass_rate": 1.0,
+  "by_category": {
+    "coding": {
+      "passed": 1,
+      "total": 1,
+      "pass_rate": 1.0
+    },
+    "daily": {
+      "passed": 0,
+      "total": 0,
+      "pass_rate": 0
+    }
+  },
+  "timed_out": 0,
+  "results": [
+    {
+      "category": "coding",
+      "task": "fix_tests",
+      "passed": true,
+      "verified": true,
+      "timed_out": false,
+      "seconds": 113.5,
+      "verifier_detail": "...                                                                      [100%]\n3 passed in 0.06s",
+      "self_evaluation": {
+        "enabled": false
+      }
+    }
+  ]
+}
